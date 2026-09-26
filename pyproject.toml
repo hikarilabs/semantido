@@ -53,8 +53,9 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hikarilabs/semantido"
-Documentation = "https://semantido.ai"
+Homepage = "https://semantido.ai"
+Documentation = "https://docs.semantido.ai"
+GitHub = "https://github.com/hikarilabs/semantido"
 Issues = "https://github.com/hikarilabs/semantido/issues"
 
 [tool.hatch.version]
