@@ -22,7 +22,7 @@ classifiers = [
 ]
 license-files = ["LICEN[CS]E*"]
 dependencies = [
-    "sqlalchemy>=2.0",
+    "sqlalchemy>=2.1",
     "typing-extensions>=4.5"
 ]
 
@@ -47,6 +47,9 @@ dev = [
 ]
 publish = [
     "twine==6.2.0",
+]
+all = [
+    "semantido[ossie,lint,dev]",
 ]
 
 [project.urls]

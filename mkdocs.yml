@@ -2,7 +2,7 @@ site_name: semantido
 site_description: >-
   Code-native semantic layer authoring for SQLAlchemy — annotate your models
   where they live, export LLM-ready context wherever your stack needs it.
-site_url: https://semantido.ai
+site_url: https://docs.semantido.ai
 repo_url: https://github.com/hikarilabs/semantido
 repo_name: hikarilabs/semantido
 edit_uri: edit/main/docs/
@@ -72,6 +72,22 @@ markdown_extensions:
 
 plugins:
   - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [ src ]          # point at semantido's source; adjust if not src-layout
+          options:
+            docstring_style: google   # match what semantido actually uses
+            filters: [ "!^_" ]          # hide private members
+            show_root_heading: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            separate_signature: true
+            show_signature_annotations: true
+            merge_init_into_class: true
+            members_order: source
+            allow_inspection: true       # fall back to runtime inspection when source is unavailable
+            show_if_no_docstring: false  # keep it false to stay clean; flip to true if you want stubs rendered
 
 extra_css:
   - assets/css/page-actions.css
