@@ -5,8 +5,6 @@ All notable changes to semantido are documented here. The project adheres to
 the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
-## [Unreleased]
-
 ## [0.6.0] — 2026-12-05
 
 ### Added
