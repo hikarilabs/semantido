@@ -24,6 +24,7 @@ from sqlalchemy import (
 from semantido.generators.semantic_layer import (
     SemanticLayer,
     Column,
+    ForeignKeyInfo,
     Table,
     Relationship,
     RelationshipType,
@@ -36,6 +37,7 @@ from semantido.generators.utils.sqlalchemy_mapping import (
     build_join_condition,
     extract_column_metadata,
     resolve_foreign_key,
+    resolve_foreign_key_constraints,
     extract_table_metadata,
 )
 
@@ -189,6 +191,7 @@ class SQLAlchemySemanticBridge:
 
         primary_key = [key.name for key in mapper.primary_key] or None
         unique_keys = SQLAlchemySemanticBridge._extract_unique_keys(mapper, primary_key)
+        foreign_keys = SQLAlchemySemanticBridge._extract_foreign_keys(mapper)
 
         columns = []
 
@@ -205,6 +208,7 @@ class SQLAlchemySemanticBridge:
             columns=columns,
             primary_key=primary_key,
             unique_keys=unique_keys,
+            foreign_keys=foreign_keys,
             schema=schema,
             synonyms=meta["synonyms"],
             sql_filters=meta["sql_filters"],
@@ -247,6 +251,23 @@ class SQLAlchemySemanticBridge:
             keys.discard(tuple(primary_key))
 
         return [list(key) for key in sorted(keys)] or None
+
+    @staticmethod
+    def _extract_foreign_keys(mapper) -> list[ForeignKeyInfo] | None:
+        """Extracts foreign key constraints as grouped ``ForeignKeyInfo``.
+
+        Reads ``Table.foreign_key_constraints`` so a composite foreign key
+        is kept as one group with aligned columns and references, rather
+        than flattened to independent per-column references (as on each
+        ``Column``). This lets downstream consumers tell a composite FK
+        apart from several single-column FKs to the same table.
+        """
+        table = mapper.persist_selectable
+        grouped = resolve_foreign_key_constraints(table)
+        return [
+            ForeignKeyInfo(columns=columns, references=references)
+            for columns, references in grouped
+        ] or None
 
     @staticmethod
     def _extract_column(clazz: Type, column_name: str, prop) -> Column:

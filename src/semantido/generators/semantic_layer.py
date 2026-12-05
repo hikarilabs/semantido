@@ -73,6 +73,29 @@ class RelationshipType(Enum):
 
 
 @dataclass
+class ForeignKeyInfo:
+    """
+    Represents one foreign key constraint as a group.
+
+    Unlike the per-column ``Column.references`` flattening, this preserves
+    which local columns belong to a single ``ForeignKeyConstraint``,
+    allowing composite foreign keys to be distinguished from several
+    independent single-column foreign keys that happen to target the same
+    table.
+
+    Attributes:
+        columns: The local column names participating in the constraint,
+            in declaration order.
+        references: The target references (format: 'table.column',
+            schema-qualified when present), aligned element-for-element
+            with ``columns``.
+    """
+
+    columns: list[str]
+    references: list[str]
+
+
+@dataclass
 class Column:
     # pylint: disable=R0902
     """
@@ -127,6 +150,11 @@ class Table:
             names per constraint. Feeds Apache Ossie cardinality inference:
             an omitted unique key degrades relationships targeting those
             columns to worst-case N:N.
+        foreign_keys: The table's foreign key constraints, each kept as a
+            group (see ``ForeignKeyInfo``). This retains the composite-FK
+            structure that the per-column ``Column.references`` flattening
+            discards, so downstream consumers can tell a composite foreign
+            key apart from several single-column ones to the same table.
         schema: The database schema to which the table belongs.
         synonyms: Alternative names for the entity represented by the table.
         sql_filters: Default SQL fragments for filtering or security.
@@ -140,6 +168,7 @@ class Table:
     primary_key: Optional[list[str]]
     schema: Optional[str] = None
     unique_keys: Optional[list[list[str]]] = None
+    foreign_keys: Optional[list[ForeignKeyInfo]] = None
     synonyms: Optional[list[str]] = None
     sql_filters: Optional[list[str]] = None
     application_context: Optional[str] = None
@@ -254,6 +283,17 @@ class SemanticLayer:
                     "description": table.description,
                     "primary_key": table.primary_key,
                     "unique_keys": table.unique_keys,
+                    "foreign_keys": (
+                        [
+                            {
+                                "columns": fk.columns,
+                                "references": fk.references,
+                            }
+                            for fk in table.foreign_keys
+                        ]
+                        if table.foreign_keys
+                        else None
+                    ),
                     "schema": table.schema,
                     "synonyms": table.synonyms,
                     "sql_filters": table.sql_filters,

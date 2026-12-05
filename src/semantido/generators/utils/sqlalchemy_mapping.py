@@ -79,6 +79,20 @@ def extract_column_metadata(clazz: Type, column_name: str) -> dict:
     }
 
 
+def _format_reference(target_column) -> str:
+    """Formats a foreign key target column as a 'table.column' reference.
+
+    Args:
+        target_column: The resolved SQLAlchemy target Column.
+
+    Returns:
+        str: The reference, schema-qualified when the target table has a schema.
+    """
+    table = target_column.table
+    table_ref = f"{table.schema}.{table.name}" if table.schema else table.name
+    return f"{table_ref}.{target_column.name}"
+
+
 def resolve_foreign_key(sql_column_meta) -> tuple[bool, str | None]:
     """
     Resolves foreign key information from an SQLAlchemy column.
@@ -94,12 +108,39 @@ def resolve_foreign_key(sql_column_meta) -> tuple[bool, str | None]:
         return False, None
 
     fk = list(sql_column_meta.foreign_keys)[0]
-    table_ref = (
-        f"{fk.column.table.schema}.{fk.column.table.name}"
-        if fk.column.table.schema
-        else fk.column.table.name
-    )
-    return True, f"{table_ref}.{fk.column.name}"
+    return True, _format_reference(fk.column)
+
+
+def resolve_foreign_key_constraints(
+    sqlalchemy_table,
+) -> list[tuple[list[str], list[str]]]:
+    """Resolves grouped foreign key constraints from an SQLAlchemy table.
+
+    Each entry preserves which local columns belong to one
+    ``ForeignKeyConstraint`` together with their aligned target references.
+    A composite foreign key yields one entry with several aligned columns;
+    two single-column foreign keys to the same table yield two separate
+    entries; a single-column foreign key yields one entry whose single
+    reference matches the per-column ``resolve_foreign_key`` output.
+
+    The result is sorted by local column names so exports are deterministic
+    (``Table.foreign_key_constraints`` is an unordered set).
+
+    Args:
+        sqlalchemy_table: The SQLAlchemy Table to inspect.
+
+    Returns:
+        list: ``(columns, references)`` tuples, aligned element-for-element.
+    """
+    constraints: list[tuple[list[str], list[str]]] = []
+    for constraint in sqlalchemy_table.foreign_key_constraints:
+        columns = [element.parent.name for element in constraint.elements]
+        references = [
+            _format_reference(element.column) for element in constraint.elements
+        ]
+        constraints.append((columns, references))
+
+    return sorted(constraints, key=lambda pair: pair[0])
 
 
 def map_sqlalchemy_type(sql_type) -> str:

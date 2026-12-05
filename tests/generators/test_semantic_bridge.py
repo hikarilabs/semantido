@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer
+from sqlalchemy import Column, ForeignKey, ForeignKeyConstraint, Integer
 from semantido.models.declarative_base import SemanticDeclarativeBase
 from semantido.generators.semantic_layer import PrivacyLevel, RelationshipType
 from semantido.exporters.json_exporter import to_json
@@ -56,3 +56,78 @@ def test_to_json_export():
 
     parsed = _json.loads(json_data)
     assert parsed["tables"]["users"]["primary_key"] == ["id"]
+
+
+def test_composite_foreign_key_kept_as_one_group():
+    """A composite ForeignKeyConstraint surfaces as a single grouped FK.
+
+    This is the structure the per-column ``Column.references`` flattening
+    loses: ``columns`` and ``references`` stay aligned element-for-element,
+    and two single-column FKs to the same table remain two separate groups
+    rather than collapsing into one.
+    """
+
+    class FkTarget(SemanticDeclarativeBase):
+        __tablename__ = "fk_variant"
+        id = Column(Integer, primary_key=True)
+        variant_id = Column(Integer, primary_key=True)
+
+    class FkParty(SemanticDeclarativeBase):
+        __tablename__ = "fk_party"
+        id = Column(Integer, primary_key=True)
+
+    class FkOrder(SemanticDeclarativeBase):
+        __tablename__ = "fk_orders"
+        id = Column(Integer, primary_key=True)
+        product_id = Column(Integer)
+        variant_id = Column(Integer)
+        buyer_id = Column(Integer, ForeignKey("fk_party.id"))
+        seller_id = Column(Integer, ForeignKey("fk_party.id"))
+        __table_args__ = (
+            ForeignKeyConstraint(
+                ["product_id", "variant_id"],
+                ["fk_variant.id", "fk_variant.variant_id"],
+            ),
+        )
+
+    sl = FkOrder.sync_semantic_layer()
+    orders = sl.tables["fk_orders"]
+
+    groups = {tuple(fk.columns): fk.references for fk in orders.foreign_keys}
+
+    # Composite FK kept as one aligned group.
+    assert groups[("product_id", "variant_id")] == [
+        "fk_variant.id",
+        "fk_variant.variant_id",
+    ]
+
+    # Two single-column FKs to the same table stay two separate groups.
+    assert groups[("buyer_id",)] == ["fk_party.id"]
+    assert groups[("seller_id",)] == ["fk_party.id"]
+
+    # Single-column FKs still appear in the per-column representation too.
+    buyer_col = next(c for c in orders.columns if c.name == "buyer_id")
+    assert buyer_col.is_foreign_key is True
+    assert buyer_col.references == "fk_party.id"
+    assert groups[("buyer_id",)] == [buyer_col.references]
+
+
+def test_foreign_keys_in_to_dict_and_omitted_when_absent():
+    """Grouped FKs serialize via ``to_dict``; tables without FKs omit the key."""
+
+    class FkOnlyParent(SemanticDeclarativeBase):
+        __tablename__ = "fk_parent"
+        id = Column(Integer, primary_key=True)
+
+    class FkOnlyChild(SemanticDeclarativeBase):
+        __tablename__ = "fk_child"
+        id = Column(Integer, primary_key=True)
+        parent_id = Column(Integer, ForeignKey("fk_parent.id"))
+
+    tables = FkOnlyChild.sync_semantic_layer().to_dict()["tables"]
+
+    assert tables["fk_child"]["foreign_keys"] == [
+        {"columns": ["parent_id"], "references": ["fk_parent.id"]}
+    ]
+    # A table with no foreign keys drops the key in cleaned output.
+    assert "foreign_keys" not in tables["fk_parent"]

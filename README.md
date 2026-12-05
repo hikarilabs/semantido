@@ -136,7 +136,7 @@ What gets captured
 | Secondary time axes & native grain             | `<column>_is_time_dimension`, `<column>_time_grain` (`TimeGrain` or `"day"`)       |
 | Default filters / row-level security fragments | `sql_filters` on the table                                                         |
 | Relationship semantics                         | `<relationship>_relationship_description`                                          |
-| Join conditions, cardinality, FKs, PKs         | extracted automatically from SQLAlchemy                                            |
+| Join conditions, cardinality, FKs, PKs         | extracted automatically from SQLAlchemy (composite FKs kept as groups)             |
 
 Exporters
 -----

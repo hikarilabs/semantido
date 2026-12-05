@@ -7,7 +7,21 @@ specs it targets.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-05
+
 ### Added
+
+- **Composite foreign keys preserved as groups (`Table.foreign_keys`).**
+  Foreign keys were exposed only per column (`Column.is_foreign_key` +
+  `Column.references`), which flattened a composite `ForeignKeyConstraint`
+  into independent single-column references — indistinguishable from two
+  separate single-column FKs to the same table (e.g. `buyer_id` and
+  `seller_id` both → `party.id`). `Table.foreign_keys` now carries each
+  constraint as a `ForeignKeyInfo` with aligned `columns` and `references`,
+  populated from SQLAlchemy's `Table.foreign_key_constraints` and emitted in
+  `SemanticLayer.to_dict()`. The per-column fields are unchanged, so existing
+  consumers keep working; downstream converters (apache-ossie-semantido) can
+  now round-trip a composite FK as a single relationship.
 
 - **Deprecated aliases `to_osi_dict` / `to_osi_yaml`.** These were renamed to
   `to_ossie_*` in 0.5.1 with no shim and no changelog entry, so code written
@@ -47,8 +61,6 @@ specs it targets.
   `docs/get-started/quickstart.md` and `docs/concepts/correctness.md`
   updated to match.
 
-### Changed
-
 - **SL008 message wording corrected.** It claimed a grain-mismatched join
   "fans out or drops rows". It does neither: identifiers at different grains
   occupy different value spaces, so the equality matches nothing and the join
@@ -62,6 +74,16 @@ specs it targets.
   `run_experiment.py` prepends `models/` to `sys.path`, so the `models/`
   copies were the live ones and these never loaded. They had already drifted
   from their live counterparts.
+
+### Compatibility
+
+API-compatible: `Table.foreign_keys` and `ForeignKeyInfo` are additive, and
+the per-column `Column.is_foreign_key` / `Column.references` fields are
+unchanged. `to_dict()` / JSON output gains a `foreign_keys` key on tables that
+have foreign keys (omit-if-empty), so export snapshots and checksums for such
+tables change; regenerate committed artifacts.
+
+Test suite: 159 passing (157 + 2 new for grouped foreign keys).
 
 ## [0.5.3]
 
