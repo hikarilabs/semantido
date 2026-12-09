@@ -24,11 +24,11 @@ from pathlib import Path
 
 import yaml
 
+# Importing registers the mapped classes with the declarative base
+from models.core_banking import AccountInfo, TransactionInfo
+
 from semantido import SemanticDeclarativeBase
 from semantido.exporters import to_ossie_dict, to_ossie_yaml
-
-# Importing registers the mapped classes with the declarative base
-from models.core_banking import AccountInfo, TransactionInfo  # noqa: F401
 
 OUT = Path(__file__).parent / "exports"
 NEVER_MATCH = re.compile(r"$^")  # disables audit demotion

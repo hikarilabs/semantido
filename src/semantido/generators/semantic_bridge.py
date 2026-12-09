@@ -14,31 +14,29 @@
 
 """Extracts and synchronizes semantic metadata from SQLAlchemy models into a unified layer."""
 
-from typing import Optional, Type
 
 from sqlalchemy import (
-    DateTime,
     Date,
+    DateTime,
 )
 
+from semantido.generators.concept_registry import ConceptRegistry
 from semantido.generators.semantic_layer import (
-    SemanticLayer,
     Column,
     ForeignKeyInfo,
-    Table,
     Relationship,
     RelationshipType,
+    SemanticLayer,
+    Table,
 )
-from semantido.generators.concept_registry import ConceptRegistry
 from semantido.generators.utils import check_grain_supported_by_type
-
 from semantido.generators.utils.sqlalchemy_mapping import (
-    map_sqlalchemy_type,
     build_join_condition,
     extract_column_metadata,
+    extract_table_metadata,
+    map_sqlalchemy_type,
     resolve_foreign_key,
     resolve_foreign_key_constraints,
-    extract_table_metadata,
 )
 
 
@@ -55,7 +53,7 @@ class SQLAlchemySemanticBridge:
     def __init__(self, base):
         self.base = base
         self.semantic_layer = SemanticLayer()
-        self._model_registry: dict[str, Type] = {}
+        self._model_registry: dict[str, type] = {}
 
     def get_semantic_layer(self) -> SemanticLayer:
         """
@@ -67,7 +65,7 @@ class SQLAlchemySemanticBridge:
         return self.semantic_layer
 
     def sync_from_models(
-        self, concept_registry: Optional[ConceptRegistry] = None
+        self, concept_registry: ConceptRegistry | None = None
     ) -> SemanticLayer:
         """
         Extracts schema and semantic information from all mapped models.
@@ -155,7 +153,7 @@ class SQLAlchemySemanticBridge:
             )
 
     @staticmethod
-    def _extract_table(clazz: Type, mapper) -> Table:
+    def _extract_table(clazz: type, mapper) -> Table:
         """
         Transforms an SQLAlchemy mapped class into a semantic Table definition.
 
@@ -270,7 +268,7 @@ class SQLAlchemySemanticBridge:
         ] or None
 
     @staticmethod
-    def _extract_column(clazz: Type, column_name: str, prop) -> Column:
+    def _extract_column(clazz: type, column_name: str, prop) -> Column:
         """
         Extracts semantic metadata and schema info for a specific column.
 

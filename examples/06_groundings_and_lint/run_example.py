@@ -19,13 +19,12 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
+import models
 import yaml
 
 from semantido.exporters import to_groundings_dict, to_groundings_file
 from semantido.generators.semantic_layer import Relationship
 from semantido.lint import lint_layer
-
-import models
 
 OUT = Path(__file__).parent / "exports"
 OUT.mkdir(exist_ok=True)

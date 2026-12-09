@@ -1,14 +1,16 @@
-import pytest
 import json
+
+import pytest
+
+from semantido.exporters import to_json, to_json_file
 from semantido.generators.semantic_layer import (
+    Column,
+    PrivacyLevel,
+    Relationship,
+    RelationshipType,
     SemanticLayer,
     Table,
-    Column,
-    Relationship,
-    PrivacyLevel,
-    RelationshipType,
 )
-from semantido.exporters import to_json, to_json_file
 
 
 @pytest.fixture

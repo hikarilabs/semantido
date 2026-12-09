@@ -16,7 +16,6 @@
 
 import pytest
 
-
 from semantido.generators.concept_registry import (
     Concept,
     ConceptRegistry,

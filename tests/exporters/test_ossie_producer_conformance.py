@@ -19,13 +19,12 @@ cardinality inference against the exporter's own output:
 """
 
 import pytest
-
 from sqlalchemy import Column, ForeignKey, Integer, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, relationship
 
 from semantido import SemanticBase, semantic_table
-from semantido.generators.semantic_bridge import SQLAlchemySemanticBridge
 from semantido.exporters import to_ossie_dict
+from semantido.generators.semantic_bridge import SQLAlchemySemanticBridge
 
 
 class _Base(SemanticBase, DeclarativeBase):

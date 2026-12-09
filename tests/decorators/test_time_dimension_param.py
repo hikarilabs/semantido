@@ -1,7 +1,6 @@
 """Tests for the ``time_dimension`` parameter on ``@semantic_table``."""
 
 import pytest
-
 from sqlalchemy import Column, DateTime, Integer
 from sqlalchemy.orm import DeclarativeBase
 

@@ -15,16 +15,15 @@
 """TimeGrain-specific utility functions for handling time-aware columns."""
 
 import warnings
-from typing import Type, Optional
 
-from sqlalchemy import DateTime, Date
+from sqlalchemy import Date, DateTime
 
 from semantido.generators.semantic_layer import TimeGrain
 
 
 def normalize_time_grain(
-    clazz: Type, column_name: str, raw_grain
-) -> Optional[TimeGrain]:
+    clazz: type, column_name: str, raw_grain
+) -> TimeGrain | None:
     """
     Normalizes a `<col>_time_grain` attribute to a TimeGrain member.
 
@@ -58,7 +57,7 @@ def normalize_time_grain(
 
 
 def check_grain_supported_by_type(
-    clazz: Type, column_name: str, time_grain: TimeGrain, sql_type
+    clazz: type, column_name: str, time_grain: TimeGrain, sql_type
 ) -> None:
     """
     Warns when the declared grain is finer than the column type allows.

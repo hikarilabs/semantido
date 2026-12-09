@@ -67,7 +67,7 @@ PyYAML is an optional dependency (``pip install semantido[ossie]``);
 
 import json
 import re
-from typing import Any, Optional
+from typing import Any
 
 from semantido.generators.semantic_layer import (
     Column,
@@ -112,8 +112,8 @@ def _vendor_extension(payload: dict[str, Any]) -> dict[str, str]:
 def to_ossie_dict(
     semantic_layer: SemanticLayer,
     model_name: str,
-    description: Optional[str] = None,
-    instructions: Optional[str] = None,
+    description: str | None = None,
+    instructions: str | None = None,
     audit_pattern: re.Pattern = DEFAULT_AUDIT_PATTERN,
 ) -> dict:
     """Converts a SemanticLayer into an Apache Ossie semantic model document.
@@ -178,7 +178,7 @@ def to_ossie_dict(
 def to_ossie_yaml(
     semantic_layer: SemanticLayer,
     model_name: str,
-    path: Optional[str] = None,
+    path: str | None = None,
     **kwargs,
 ) -> str:
     """Serializes a SemanticLayer to an Apache Ossie YAML, optionally writing it to a file.

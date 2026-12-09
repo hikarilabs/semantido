@@ -6,7 +6,6 @@ contributor on a base installation gets skips rather than failures.
 """
 
 import pytest
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import DeclarativeBase, relationship
 

@@ -14,17 +14,16 @@
 
 """Defines the decorator for attaching semantic metadata to SQLAlchemy models."""
 
-from typing import Optional
 
 
 def semantic_table(
     description: str,
-    synonyms: Optional[list[str]] = None,
-    sql_filters: Optional[list[str]] = None,
-    application_context: Optional[str] = None,
-    business_context: Optional[str] = None,
-    time_dimension: Optional[str] = None,
-    concept: Optional[str] = None,
+    synonyms: list[str] | None = None,
+    sql_filters: list[str] | None = None,
+    application_context: str | None = None,
+    business_context: str | None = None,
+    time_dimension: str | None = None,
+    concept: str | None = None,
 ):
     """A class decorator to enrich SQLAlchemy models with semantic metadata.
 

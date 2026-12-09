@@ -14,16 +14,15 @@
 
 """SQLAlchemy-specific utility functions for type mapping and join condition building."""
 
-from typing import Type
 
-from sqlalchemy import String, Integer, Float, Boolean, DateTime, Date, Text, Numeric
+from sqlalchemy import Boolean, Date, DateTime, Float, Integer, Numeric, String, Text
 
 from semantido.generators.utils.time_grain import normalize_time_grain
 
 ##### Table Metadata Extraction
 
 
-def extract_table_metadata(clazz: Type, table_name: str) -> dict:
+def extract_table_metadata(clazz: type, table_name: str) -> dict:
     """
     Reads semantic metadata attributes from a mapped class.
 
@@ -50,7 +49,7 @@ def extract_table_metadata(clazz: Type, table_name: str) -> dict:
 ##### Column Metadata Extraction
 
 
-def extract_column_metadata(clazz: Type, column_name: str) -> dict:
+def extract_column_metadata(clazz: type, column_name: str) -> dict:
     """
     Reads semantic metadata attributes from a mapped class for a specific column.
 
@@ -107,7 +106,7 @@ def resolve_foreign_key(sql_column_meta) -> tuple[bool, str | None]:
     if not is_fk:
         return False, None
 
-    fk = list(sql_column_meta.foreign_keys)[0]
+    fk = next(iter(sql_column_meta.foreign_keys))
     return True, _format_reference(fk.column)
 
 

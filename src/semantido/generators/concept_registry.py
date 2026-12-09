@@ -73,10 +73,10 @@ types for consumers iterating a registry.
 
 import hashlib
 import re as _re
-
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from enum import Enum
-from typing import Any, Iterable, Optional, Union
+from typing import Any, Union
 
 # Concept identifiers are dotted paths of lowercase snake_case segments
 # (e.g. "counterparty.emir"). Dots are namespacing *convention* only —
@@ -157,8 +157,8 @@ class OntologySource:
     name: str
     namespace: str
     version: str
-    location: Optional[str] = None
-    profile: Optional[str] = None
+    location: str | None = None
+    profile: str | None = None
 
     def __post_init__(self):
         for attr in ("name", "namespace", "version"):
@@ -183,7 +183,7 @@ class ExternalMapping:
     target: str
     relation: MappingRelation
     source: str
-    justification: Optional[str] = None
+    justification: str | None = None
 
     def __post_init__(self):
         if not self.target or not str(self.target).strip():
@@ -224,10 +224,10 @@ class Concept:
     id: str  # pylint: disable=C0103
     label: str
     definition: str
-    synonyms: Optional[list[str]] = None
+    synonyms: list[str] | None = None
     mappings: list[ExternalMapping] = field(default_factory=list)
     relations: list[tuple[ConceptRelation, str]] = field(default_factory=list)
-    grain: Optional[str] = None
+    grain: str | None = None
 
     def __post_init__(self):
         if not _valid_id(self.id):
@@ -280,7 +280,7 @@ class ConceptRegistry:
         sources: Pinned external sources keyed by name.
     """
 
-    namespace: Optional[str] = None
+    namespace: str | None = None
     concepts: dict[str, Concept] = field(default_factory=dict)
     sources: dict[str, OntologySource] = field(default_factory=dict)
 
@@ -326,15 +326,15 @@ class ConceptRegistry:
         concept_id: str,
         definition: str,
         *,
-        label: Optional[str] = None,
-        synonyms: Optional[list[str]] = None,
+        label: str | None = None,
+        synonyms: list[str] | None = None,
         broader: "ConceptRefs" = None,
         narrower: "ConceptRefs" = None,
         same_as: "ConceptRefs" = None,
         related: "ConceptRefs" = None,
         distinct_from: "ConceptRefs" = None,
         external: "MappingArg" = None,
-        grain: Optional[str] = None,
+        grain: str | None = None,
     ) -> Concept:
         """Constructs, registers, and returns a concept in one step.
 
@@ -539,7 +539,7 @@ class ConceptRegistry:
             black.add(node)
 
         while white:
-            visit(sorted(white)[0], [])
+            visit(min(white), [])
 
         return errors
 
@@ -674,7 +674,7 @@ class ConceptRegistry:
             },
         }
 
-    def to_yaml(self, path: Optional[str] = None) -> str:
+    def to_yaml(self, path: str | None = None) -> str:
         """Serializes the registry as a sidecar ``concepts.yaml`` document.
 
         The sidecar is the interchange shape for registries: it travels
@@ -712,7 +712,7 @@ class ConceptRegistry:
 # object handles fail at author time (NameError / TypeError), and every
 # relation can be declared from the later-registered side, so late-binding
 # forward references are never necessary.
-ConceptRefs = Union[Concept, Iterable[Concept], None]
+ConceptRefs = Concept | Iterable[Concept] | None
 
 #: One ExternalMapping, an iterable of them, or None.
 MappingArg = Union["ExternalMapping", Iterable["ExternalMapping"], None]
@@ -752,7 +752,7 @@ def _make_mapping_helper(relation: MappingRelation):
     """Builds a relation-named ExternalMapping constructor."""
 
     def helper(
-        source: str, target: str, because: Optional[str] = None
+        source: str, target: str, because: str | None = None
     ) -> ExternalMapping:
         return ExternalMapping(
             target=target,

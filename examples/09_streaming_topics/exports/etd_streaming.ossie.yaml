@@ -1,0 +1,427 @@
+version: 0.2.0.dev0
+semantic_model:
+- name: etd_emir_streaming
+  description: Synthetic ETD clearing / EMIR streaming schema (Kafka topics) used in the semantido
+    x Lenses sandbox.
+  ai_context:
+    instructions: 'Topics are either event streams (aggregate freely) or COMPACTED state topics
+      (latest-per-key only). Direction is a signed quantity on the position snapshot, never
+      an execution side. Trade-time questions use the business clock column, never _meta.timestamp.
+      Glossary — compacted topic: a Kafka topic where only the latest record per key is retained;
+      aggregate latest-per-key, never the history; UTI: Unique Trade Identifier per ISO 23897,
+      shared bilaterally; net position: signed lots on the latest etd.positions snapshot;
+      positive LONG, negative SHORT; _meta.timestamp: Kafka ingestion time (broker receive);
+      NOT the business event time'
+  custom_extensions:
+  - vendor_name: SEMANTIDO
+    data: '{"concept_registry": {"concepts": {"clearing_member": {"definition": "The clearing
+      member on a clearing event or position, identified by a member code. Called ''counterparty''
+      in the clearing system, but it is NOT the EMIR-reporting counterparty and is not LEI-identified.",
+      "definition_checksum": "ffa98eeb21c3", "grain": "clearing_member", "label": "Counterparty",
+      "relations": [{"concept": "counterparty_emir", "relation": "distinct_from"}], "synonyms":
+      ["counterparty", "clearing member", "member"]}, "counterparty_emir": {"definition":
+      "EMIR Refit Table 1 Field 4: the reporting counterparty, a legal party to the derivative
+      contract, identified by LEI. The same legal entity may also be a clearing member, but
+      the two roles are distinct concepts.", "definition_checksum": "6f1243b8446f", "grain":
+      "legal_entity", "label": "Counterparty", "relations": [{"concept": "clearing_member",
+      "relation": "distinct_from"}], "synonyms": ["counterparty", "reporting counterparty"]},
+      "execution": {"definition": "An immutable exchange fill. An event: every record is a
+      new fact, so aggregating across the whole stream is valid. A fill is not a position
+      \u2014 a BUY fill can reduce a short.", "definition_checksum": "df072139acc5", "grain":
+      "execution", "label": "execution", "relations": [{"concept": "position_snapshot", "relation":
+      "distinct_from"}], "synonyms": ["fill", "match"]}, "lei": {"definition": "ISO 17442
+      Legal Entity Identifier. Identifies a legal entity, not a clearing relationship and
+      not an account.", "definition_checksum": "5d6a987296ba", "grain": "legal_entity", "label":
+      "lei", "synonyms": ["LEI", "legal entity identifier"]}, "net_position": {"definition":
+      "Signed net lots held on a position snapshot: positive LONG, negative SHORT. This \u2014
+      not execution side \u2014 is position direction.", "definition_checksum": "ef28abb78f36",
+      "grain": "position_snapshot", "label": "net position", "synonyms": ["net quantity",
+      "net position", "position"]}, "position_snapshot": {"definition": "The netted position
+      state for one (member, account, contract) key at a point in time, published to a COMPACTED
+      topic. Each record supersedes the previous one for its key: only latest-per-key is a
+      position; any aggregate over the full history double-counts.", "definition_checksum":
+      "dbdef38a0c69", "grain": "position_snapshot", "label": "position snapshot", "relations":
+      [{"concept": "execution", "relation": "distinct_from"}], "synonyms": ["position state",
+      "net position snapshot"]}, "uti": {"definition": "Unique Trade Identifier per ISO 23897.
+      Identifies one derivative contract, shared bilaterally: both counterparties report the
+      same UTI.", "definition_checksum": "f7504e90ca75", "grain": "contract", "label": "uti",
+      "synonyms": ["UTI", "trade identifier"]}}, "sources": {}}, "exporter": "semantido.exporters.ossie"}'
+  datasets:
+  - name: emir.trade-reports
+    source: emir.trade-reports
+    primary_key:
+    - report_key
+    description: EMIR Refit dual-sided trade reports. Both counterparties report the same
+      UTI; one record per reporting side. EVENT stream.
+    ai_context:
+      instructions: 'Dual-sided: each contract appears twice (once per reporting side), so
+        COUNT(*) double-counts contracts — use COUNT(DISTINCT uti). ''Counterparty'' here
+        is the EMIR-reporting legal entity, identified by LEI — a different concept from the
+        clearing member on etd.clearing-events.'
+      synonyms:
+      - trade reports
+      - EMIR reports
+    fields:
+    - name: report_key
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: report_key
+      description: Composite identity uti|reporting_counterparty_lei.
+    - name: uti
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: uti
+      description: Unique Trade Identifier (ISO 23897), shared bilaterally.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "uti"}'
+    - name: reporting_counterparty_lei
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: reporting_counterparty_lei
+      description: LEI of the EMIR-reporting counterparty (Refit Table 1 Field 4). The legal
+        party to the contract — not the clearing member.
+      ai_context:
+        synonyms:
+        - counterparty
+        - reporting counterparty
+        - LEI
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "counterparty_emir"}'
+    - name: other_counterparty_lei
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: other_counterparty_lei
+      description: LEI of the other counterparty. Null when not an LEI-identified entity.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "lei"}'
+    - name: action_type
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: action_type
+      description: 'EMIR action type: NEWT, MODI, EROR or TERM.'
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"sample_values": ["NEWT", "MODI", "EROR", "TERM"]}'
+    - name: notional
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: notional
+      description: Contract notional. Always positive; direction is not on this topic.
+      ai_context:
+        synonyms:
+        - notional
+        - trade size
+    - name: notional_currency
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: notional_currency
+      description: ISO 4217 currency of the notional.
+    - name: symbol
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: symbol
+      description: Exchange product symbol of the underlying.
+    - name: report_time
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: report_time
+      description: 'Business clock: epoch millis the report was generated.'
+      dimension:
+        is_time: true
+      ai_context:
+        instructions: PRIMARY time dimension for this dataset.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"is_primary_time_dimension": true}'
+  - name: etd.clearing-events
+    source: etd.clearing-events
+    primary_key:
+    - event_id
+    description: 'C7-style clearing lifecycle events. EVENT stream: aggregate freely.'
+    ai_context:
+      instructions: Event stream. The 'counterparty' on this topic is the CLEARING MEMBER,
+        not the EMIR-reporting counterparty. Do not join member codes here to LEIs on emir.trade-reports
+        — they identify different things at different grains.
+      synonyms:
+      - clearing events
+      - lifecycle events
+    fields:
+    - name: event_id
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: event_id
+      description: Clearing-system event identifier.
+    - name: uti
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: uti
+      description: Unique Trade Identifier of the affected contract.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "uti"}'
+    - name: event_type
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: event_type
+      description: NOVATION, GIVE_UP, TAKE_UP, POSITION_NETTING or TRADE_CORRECTION.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"sample_values": ["NOVATION", "GIVE_UP", "TAKE_UP", "POSITION_NETTING", "TRADE_CORRECTION"]}'
+    - name: counterparty_member
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: counterparty_member
+      description: The clearing member on this event. The source system labels this 'counterparty';
+        it is NOT the EMIR-reporting counterparty and is not LEI-identified.
+      ai_context:
+        synonyms:
+        - counterparty
+        - clearing member
+        - member
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "clearing_member"}'
+    - name: symbol
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: symbol
+      description: Exchange product symbol.
+    - name: quantity
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: quantity
+      description: Event quantity in lots. Always positive.
+    - name: account
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: account
+      description: 'Account type: A (agent/client) or P (principal/house).'
+    - name: event_time
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: event_time
+      description: 'Business clock: epoch millis the clearing system booked the event. Not
+        the Kafka ingestion timestamp.'
+      dimension:
+        is_time: true
+      ai_context:
+        synonyms:
+        - event time
+        - booking time
+        instructions: PRIMARY time dimension for this dataset.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"is_primary_time_dimension": true}'
+  - name: etd.positions
+    source: etd.positions
+    primary_key:
+    - position_key
+    description: 'COMPACTED state topic: netted positions per (member, account, contract).
+      Each record SUPERSEDES the previous one for its key.'
+    ai_context:
+      instructions: 'COMPACTED topic. The only valid aggregate is over latest-per-key state:
+        in Lenses SQL, group by position_key and take the max-offset (max _meta.offset) record
+        BEFORE aggregating. A naive SUM(net_quantity) over the topic sums every superseded
+        historical snapshot and double-counts.'
+      synonyms:
+      - positions
+      - net positions
+      - position state
+    custom_extensions:
+    - vendor_name: SEMANTIDO
+      data: '{"concept": "position_snapshot"}'
+    fields:
+    - name: position_key
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: position_key
+      description: Composite identity member_code|account|contract.
+    - name: member_code
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: member_code
+      description: Clearing member holding the position.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "clearing_member"}'
+    - name: account
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: account
+      description: 'Account type: A (agent/client) or P (principal/house).'
+    - name: contract
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: contract
+      description: Exchange product symbol, e.g. FDAX.
+      ai_context:
+        synonyms:
+        - symbol
+        - product
+    - name: net_quantity
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: net_quantity
+      description: 'Signed net lots: positive LONG, negative SHORT. THIS — not execution side
+        — is position direction. ''Who is short FDAX?'' means net_quantity < 0 on the latest
+        snapshot per key.'
+      ai_context:
+        synonyms:
+        - net position
+        - position
+        instructions: Signed; do not take ABS() unless the question asks for gross. Read latest-per-key
+          first; never SUM across the compacted history.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "net_position"}'
+    - name: margin_initial
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: margin_initial
+      description: Lenses path `margin.initial`. Initial margin requirement in account currency.
+      ai_context:
+        synonyms:
+        - initial margin
+        - IM
+    - name: margin_variation
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: margin_variation
+      description: Lenses path `margin.variation`. Variation margin (daily settlement) in
+        account currency.
+      ai_context:
+        synonyms:
+        - variation margin
+        - VM
+    - name: as_of
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: as_of
+      description: 'Business clock: epoch millis the snapshot was computed as of. For latest-per-key
+        use the Kafka offset, not this field.'
+      dimension:
+        is_time: true
+      ai_context:
+        instructions: PRIMARY time dimension for this dataset.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"is_primary_time_dimension": true}'
+  - name: exchange.executions
+    source: exchange.executions
+    primary_key:
+    - execution_id
+    description: 'Exchange executions (fills). EVENT stream: every record is an immutable
+      fact, so aggregates over the full topic are valid.'
+    ai_context:
+      instructions: 'Event stream — COUNT/SUM over the whole topic is correct. A fill is not
+        a position: a BUY fill can reduce a short. Never infer position direction from side.'
+      synonyms:
+      - fills
+      - executions
+      - matches
+    custom_extensions:
+    - vendor_name: SEMANTIDO
+      data: '{"concept": "execution"}'
+    fields:
+    - name: execution_id
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: execution_id
+      description: Exchange-assigned fill identifier.
+    - name: uti
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: uti
+      description: Unique Trade Identifier of the contract this fill belongs to.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "uti"}'
+    - name: symbol
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: symbol
+      description: Exchange product symbol, e.g. FDAX, FESX.
+    - name: side
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: side
+      description: 'BUY or SELL of THIS fill. This is not direction: a BUY can close a short.
+        Position direction lives in etd.positions.net_quantity.'
+      ai_context:
+        synonyms:
+        - buy/sell
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"sample_values": ["BUY", "SELL"]}'
+    - name: quantity
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: quantity
+      description: Filled lots, always positive.
+    - name: price
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: price
+      description: Fill price in the product's quote convention.
+    - name: member_code
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: member_code
+      description: Clearing member that submitted the order.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"concept": "clearing_member"}'
+    - name: exec_time
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: exec_time
+      description: 'Business clock: epoch millis when the exchange matched the order. Use
+        THIS for trade-time questions, never the Kafka ingestion timestamp (_meta.timestamp),
+        which only records when the broker received the row.'
+      dimension:
+        is_time: true
+      ai_context:
+        synonyms:
+        - execution time
+        - match time
+        - trade time
+        instructions: PRIMARY time dimension for this dataset.
+      custom_extensions:
+      - vendor_name: SEMANTIDO
+        data: '{"is_primary_time_dimension": true}'

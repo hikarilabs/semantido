@@ -14,10 +14,10 @@
 
 """Provides the base mixin for integrating SQLAlchemy models with the semantic layer."""
 
-from typing import ClassVar, Optional
+from typing import ClassVar
 
-from semantido.generators.semantic_bridge import SQLAlchemySemanticBridge
 from semantido.generators.concept_registry import ConceptRegistry
+from semantido.generators.semantic_bridge import SQLAlchemySemanticBridge
 from semantido.generators.semantic_layer import SemanticLayer
 
 
@@ -68,7 +68,7 @@ class SemanticBase:
 
     @classmethod
     def sync_semantic_layer(
-        cls, concept_registry: Optional[ConceptRegistry] = None
+        cls, concept_registry: ConceptRegistry | None = None
     ) -> SemanticLayer:
         """
         Synchronizes the semantic layer with the current state of all mapped models.

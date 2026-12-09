@@ -29,7 +29,6 @@ quotes, backslashes, and newlines; ids are used as URI local names (the
 registry already restricts ids to dotted snake_case, which is URI-safe).
 """
 
-from typing import Optional, Union
 
 from semantido.generators.concept_registry import ConceptRegistry
 from semantido.generators.semantic_layer import SemanticLayer
@@ -79,7 +78,7 @@ def _mapping_uri(source: str, source_ns: str, target: str) -> str:
     return f"{source_ns}/{local}"
 
 
-def _registry_of(source: Union[SemanticLayer, ConceptRegistry]) -> ConceptRegistry:
+def _registry_of(source: SemanticLayer | ConceptRegistry) -> ConceptRegistry:
     if isinstance(source, ConceptRegistry):
         return source
     if source.concept_registry is None:
@@ -88,8 +87,8 @@ def _registry_of(source: Union[SemanticLayer, ConceptRegistry]) -> ConceptRegist
 
 
 def to_skos_turtle(
-    source: Union[SemanticLayer, ConceptRegistry],
-    base_uri: Optional[str] = None,
+    source: SemanticLayer | ConceptRegistry,
+    base_uri: str | None = None,
 ) -> str:
     """Serializes the concept registry as a SKOS concept scheme (Turtle).
 
@@ -178,9 +177,9 @@ def to_skos_turtle(
 
 
 def to_skos_file(
-    source: Union[SemanticLayer, ConceptRegistry],
+    source: SemanticLayer | ConceptRegistry,
     file_path: str,
-    base_uri: Optional[str] = None,
+    base_uri: str | None = None,
 ) -> None:
     """Writes the SKOS Turtle serialization to a file.
 

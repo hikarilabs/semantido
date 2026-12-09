@@ -2,7 +2,7 @@
 
 Each folder is self-contained and runnable. 01 is the full walkthrough and is
 current with v0.5; 02–05 demonstrate earlier feature sets; 06–08 cover grain,
-groundings and lint in depth.
+groundings and lint in depth; 09 points the same library at Kafka topics.
 
 |    | Example                   | Demonstrates                                           | Needs                   |
 |----|---------------------------|--------------------------------------------------------|-------------------------|
@@ -14,6 +14,7 @@ groundings and lint in depth.
 | 06 | `06_groundings_and_lint`  | Groundings, SL007, SL009, SL010                        | `semantido[lint]`       |
 | 07 | `07_security_master`      | Grain, fan-out, and the limits of static checks        | `semantido[lint]`       |
 | 08 | `08_release_timeline`     | What each release could express and enforce            | git checkout            |
+| 09 | `09_streaming_topics`     | Declarative base without a database — reflecting Kafka topics into the same semantic layer, streaming failure modes, a failure-aware benchmark | `semantido[lint,ossie]` |
 
 ## Where to start
 

@@ -1,0 +1,9 @@
+{
+  "type": "record",
+  "name": "TradeReportKey",
+  "namespace": "emir.trade-reports",
+  "doc": "Key schema for emir.trade-reports. Each side of a dual-sided report keys on (uti, reporting LEI).",
+  "fields": [
+    { "name": "report_key", "type": "string", "doc": "Composite identity uti|reporting_counterparty_lei." }
+  ]
+}

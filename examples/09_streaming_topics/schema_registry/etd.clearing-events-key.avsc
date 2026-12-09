@@ -1,0 +1,9 @@
+{
+  "type": "record",
+  "name": "ClearingEventKey",
+  "namespace": "etd.clearing-events",
+  "doc": "Key schema for etd.clearing-events. One record per clearing event.",
+  "fields": [
+    { "name": "event_id", "type": "string", "doc": "Clearing-system event identifier." }
+  ]
+}

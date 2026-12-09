@@ -11,12 +11,8 @@ The third is not, and this file says so rather than quietly omitting it.
     python lint_demo.py
 """
 
-from semantido import SemanticDeclarativeBase
-from semantido.generators.semantic_layer import Relationship
-from semantido.lint import lint_layer
-
 from models.concepts import registry
-from models.trade_reporting import (  # noqa: F401  (import registers the models)
+from models.trade_reporting import (
     Counterparty,
     Instrument,
     MifirTransaction,
@@ -24,6 +20,10 @@ from models.trade_reporting import (  # noqa: F401  (import registers the models
     TradeReport,
     TradeValuation,
 )
+
+from semantido import SemanticDeclarativeBase
+from semantido.generators.semantic_layer import Relationship
+from semantido.lint import lint_layer
 
 RULE = "-" * 76
 
@@ -33,24 +33,30 @@ CASES = [
         "trade_reports.notional_amount = trade_valuations.valuation_amount",
         "trade_reports",
         "trade_valuations",
-        "Both are NUMERIC(20,2). One is unsigned contract size, the other a "
-        "signed daily mark-to-market. Equating them is meaningless.",
+        (
+            "Both are NUMERIC(20,2). One is unsigned contract size, the other a "
+            "signed daily mark-to-market. Equating them is meaningless."
+        ),
     ),
     (
         "Identifier grain",
         "trade_reports.uti = mifir_transactions.transaction_reference",
         "trade_reports",
         "mifir_transactions",
-        "A UTI identifies a contract; a transaction reference identifies an "
-        "execution. One block execution allocates into many contracts.",
+        (
+            "A UTI identifies a contract; a transaction reference identifies an "
+            "execution. One block execution allocates into many contracts."
+        ),
     ),
     (
         "Party homonym",
         "trade_parties.counterparty_id = mifir_transactions.buyer_id",
         "trade_parties",
         "mifir_transactions",
-        "Both are entity references and the same firm may occupy both roles. "
-        "They are not the same concept, and the join returns plausible rows.",
+        (
+            "Both are entity references and the same firm may occupy both roles. "
+            "They are not the same concept, and the join returns plausible rows."
+        ),
     ),
 ]
 

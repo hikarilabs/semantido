@@ -240,8 +240,10 @@ def render_disambiguation(
     """
     lines = [
         "## Disambiguation\n",
-        "The surface forms below are claimed by more than one distinct "
-        "concept. Always resolve by concept id, never by label.\n",
+        (
+            "The surface forms below are claimed by more than one distinct "
+            "concept. Always resolve by concept id, never by label.\n"
+        ),
     ]
     for form, concept_ids in homonyms.items():
         lines.append(f'### "{form}" — {len(concept_ids)} distinct concepts')

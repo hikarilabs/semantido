@@ -17,14 +17,14 @@ Keep the sources separate for governance, retrieval chunking, and diff
 history; merge them only at render time.
 """
 
-from semantido.generators.concept_registry import ConceptRegistry
-from semantido.generators.semantic_layer import SemanticLayer
 from semantido.exporters.utils.markdown import (
     render_concept,
     render_disambiguation,
     render_relationship,
     render_table,
 )
+from semantido.generators.concept_registry import ConceptRegistry
+from semantido.generators.semantic_layer import SemanticLayer
 
 # Valid section names for the ``include`` parameter, in render order.
 # The tiers are additive: *schema* is the bare physical structure
@@ -209,8 +209,10 @@ def _concept_sections(layer: SemanticLayer, scope: str = "bound") -> list[str]:
 
     lines = [
         f"## Concepts ({len(concepts)} in scope)\n",
-        "Business concepts realized by this schema. The concept id is the "
-        "authoritative reference; labels may collide (see Disambiguation).\n",
+        (
+            "Business concepts realized by this schema. The concept id is the "
+            "authoritative reference; labels may collide (see Disambiguation).\n"
+        ),
     ]
     for concept_id, concept in concepts.items():
         lines.extend(
@@ -356,9 +358,11 @@ def to_markdown_concepts(
     scope = "bound" if scope is None else scope
     lines: list[str] = [
         "# Concept Registry\n",
-        "Business concept definitions, external mappings, and "
-        "disambiguation. Physical anchors are listed per concept "
-        "(*Realized by*); the physical layer is documented separately.\n",
+        (
+            "Business concept definitions, external mappings, and "
+            "disambiguation. Physical anchors are listed per concept "
+            "(*Realized by*); the physical layer is documented separately.\n"
+        ),
     ]
     concept_lines = _concept_sections(layer, scope=scope)
     if not concept_lines:

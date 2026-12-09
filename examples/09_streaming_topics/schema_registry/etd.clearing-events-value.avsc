@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "ClearingEvent",
+  "namespace": "etd.clearing-events",
+  "doc": "A C7-style clearing lifecycle event (abstraction, not a real C7 message). Event stream: aggregate freely.",
+  "fields": [
+    { "name": "event_id", "type": "string", "doc": "Clearing-system event identifier." },
+    { "name": "uti", "type": "string", "doc": "Unique Trade Identifier of the affected contract." },
+    { "name": "event_type", "type": "string", "doc": "NOVATION, GIVE_UP, TAKE_UP, POSITION_NETTING or TRADE_CORRECTION." },
+    { "name": "counterparty_member", "type": "string", "doc": "The clearing member on this event. Called 'counterparty' in the source system — NOT the EMIR-reporting counterparty." },
+    { "name": "symbol", "type": "string", "doc": "Exchange product symbol." },
+    { "name": "quantity", "type": "long", "doc": "Event quantity in lots. Always positive." },
+    { "name": "account", "type": "string", "doc": "Account type: A (agent/client) or P (principal/house)." },
+    { "name": "event_time", "type": { "type": "long", "logicalType": "timestamp-millis" }, "doc": "Epoch millis when the clearing system booked the event." }
+  ]
+}

@@ -20,6 +20,12 @@ including JSON and Markdown exporters.
 import warnings
 from typing import Any
 
+from semantido.exporters.groundings_exporter import (
+    load_groundings,
+    to_groundings_dict,
+    to_groundings_file,
+    to_groundings_yaml,
+)
 from semantido.exporters.json_exporter import to_json, to_json_file
 from semantido.exporters.markdown_exporter import (
     to_markdown,
@@ -29,12 +35,6 @@ from semantido.exporters.markdown_exporter import (
     to_markdown_tables,
 )
 from semantido.exporters.ossie_exporter import to_ossie_dict, to_ossie_yaml
-from semantido.exporters.groundings_exporter import (
-    load_groundings,
-    to_groundings_dict,
-    to_groundings_file,
-    to_groundings_yaml,
-)
 from semantido.exporters.skos_exporter import to_skos_file, to_skos_turtle
 
 
@@ -69,6 +69,10 @@ def to_osi_yaml(*args: Any, **kwargs: Any) -> Any:
 
 
 __all__ = [
+    "load_groundings",
+    "to_groundings_dict",
+    "to_groundings_file",
+    "to_groundings_yaml",
     "to_json",
     "to_json_file",
     "to_markdown",
@@ -80,10 +84,6 @@ __all__ = [
     "to_osi_yaml",
     "to_ossie_dict",
     "to_ossie_yaml",
-    "load_groundings",
-    "to_groundings_dict",
-    "to_groundings_file",
-    "to_groundings_yaml",
     "to_skos_file",
     "to_skos_turtle",
 ]

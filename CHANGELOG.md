@@ -5,6 +5,40 @@ All notable changes to semantido are documented here. The project adheres to
 the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
+## [0.6.1] — 2026-12-09
+
+Documentation and maintenance only. No change to the public API, exporter
+output, or runtime behaviour — all 159 tests pass unchanged.
+
+### Documentation
+
+- **Reference docs updated for the 0.6.0 composite foreign key grouping.**
+  `Table.foreign_keys` (a list of `ForeignKeyInfo`) is now documented in the
+  API reference alongside a `ForeignKeyInfo` type entry, the metadata
+  reference distinguishes the per-column (`is_foreign_key` / `references`)
+  from the per-constraint grouping, and the quickstart JSON output shows the
+  table-level `foreign_keys` array that `to_dict()` emits.
+
+### Added
+
+- **`examples/09_streaming_topics`** — pointing the semantic layer at Kafka
+  topics. A declarative base with no database (`TopicBase`), topic schemas
+  reflected from an Avro registry and a human overlay, the streaming failure
+  modes (compacted-topic state, the counterparty homonym, side-vs-direction,
+  event-vs-ingestion time), and a failure-aware benchmark. Runs offline, with
+  no Kafka or Lenses connection.
+
+### Maintenance
+
+- **Dependency refresh.** sqlglot, pytest, mypy, pylint, ruff, twine, PyYAML
+  (incl. the `ossie` extra pin) and python-dotenv bumped to current releases;
+  `uv.lock` regenerated.
+- **Adopted ruff 0.17's expanded default ruleset.** Applied the resulting
+  behaviour-preserving fixes (import ordering, PEP 604 unions, `next(iter())`,
+  collapsed conditionals) and added targeted per-file ignores where a rule
+  conflicts with an intentional idiom (the mutable-class-attribute annotation
+  carriers, the linter's deliberate parse guard).
+
 ## [0.6.0] — 2026-12-05
 
 ### Added

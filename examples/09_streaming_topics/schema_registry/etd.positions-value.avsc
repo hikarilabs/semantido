@@ -1,0 +1,27 @@
+{
+  "type": "record",
+  "name": "Position",
+  "namespace": "etd.positions",
+  "doc": "Netted position snapshot for one (member, account, contract) key. COMPACTED topic: each record fully supersedes the previous one for its key.",
+  "fields": [
+    { "name": "position_key", "type": "string", "doc": "Composite identity member_code|account|contract." },
+    { "name": "member_code", "type": "string", "doc": "Clearing member holding the position." },
+    { "name": "account", "type": "string", "doc": "Account type: A (agent/client) or P (principal/house)." },
+    { "name": "contract", "type": "string", "doc": "Exchange product symbol, e.g. FDAX." },
+    { "name": "net_quantity", "type": "long", "doc": "Signed net lots: positive LONG, negative SHORT." },
+    {
+      "name": "margin",
+      "type": {
+        "type": "record",
+        "name": "Margin",
+        "doc": "Margin requirement for the position.",
+        "fields": [
+          { "name": "initial", "type": "double", "doc": "Initial margin requirement in account currency." },
+          { "name": "variation", "type": "double", "doc": "Variation margin (daily settlement) in account currency." }
+        ]
+      },
+      "doc": "Nested margin record. Flattens to the Lenses dot-paths margin.initial and margin.variation."
+    },
+    { "name": "as_of", "type": { "type": "long", "logicalType": "timestamp-millis" }, "doc": "Epoch millis the snapshot was computed as of." }
+  ]
+}

@@ -42,6 +42,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from semantido import SemanticDeclarativeBase
 from semantido.exporters import (
     to_markdown,
@@ -49,13 +51,11 @@ from semantido.exporters import (
     to_ossie_yaml,
 )
 
-from dotenv import load_dotenv
-
 load_dotenv()
 
 # Models live in example 02 — single source of truth, no duplication.
 sys.path.insert(0, str(Path(__file__).parent.parent / "02_ossie_time_dimension"))
-import models.core_banking  # noqa: E402,F401 (registers the mapped classes)
+import models.core_banking
 
 OUT = Path(__file__).parent / "exports"
 API_URL = "https://api.anthropic.com/v1/messages"

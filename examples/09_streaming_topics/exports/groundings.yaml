@@ -1,0 +1,36 @@
+format: semantido/groundings
+version: '1'
+namespace: etd
+groundings:
+  clearing_member:
+    definition_checksum: ffa98eeb21c3
+    columns:
+    - etd.clearing-events.counterparty_member
+    - etd.positions.member_code
+    - exchange.executions.member_code
+  counterparty_emir:
+    definition_checksum: 6f1243b8446f
+    columns:
+    - emir.trade-reports.reporting_counterparty_lei
+  execution:
+    definition_checksum: df072139acc5
+    tables:
+    - exchange.executions
+  lei:
+    definition_checksum: 5d6a987296ba
+    columns:
+    - emir.trade-reports.other_counterparty_lei
+  net_position:
+    definition_checksum: ef28abb78f36
+    columns:
+    - etd.positions.net_quantity
+  position_snapshot:
+    definition_checksum: dbdef38a0c69
+    tables:
+    - etd.positions
+  uti:
+    definition_checksum: f7504e90ca75
+    columns:
+    - emir.trade-reports.uti
+    - etd.clearing-events.uti
+    - exchange.executions.uti

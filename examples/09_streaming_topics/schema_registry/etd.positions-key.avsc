@@ -1,0 +1,9 @@
+{
+  "type": "record",
+  "name": "PositionKey",
+  "namespace": "etd.positions",
+  "doc": "Key schema for the COMPACTED etd.positions topic. The key is the compaction identity: one live record per position_key.",
+  "fields": [
+    { "name": "position_key", "type": "string", "doc": "Composite identity member_code|account|contract. Compaction retains only the latest record per key." }
+  ]
+}

@@ -28,25 +28,25 @@ dependencies = [
 
 [project.optional-dependencies]
 ossie = [
-    "PyYAML==6.0.3"
+    "PyYAML==6.0.4"
 ]
 lint = [
-    "sqlglot==30.14.0"
+    "sqlglot==30.39.0"
 ]
 dev = [
-    "sqlglot==30.14.0",
-    "pytest==9.1.1",
+    "sqlglot==30.39.0",
+    "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "pylint==4.0.6",
-    "mypy==2.3.0",
-    "ruff==0.15.22",
+    "pylint==4.1.5",
+    "mypy==2.4.1",
+    "ruff==0.17.6",
     "typing-extensions==4.16.0",
-    "PyYAML==6.0.3",
+    "PyYAML==6.0.4",
     "types-PyYAML>=6.0",
-    "python-dotenv==1.2.2"
+    "python-dotenv==1.2.4"
 ]
 publish = [
-    "twine==6.2.0",
+    "twine==7.0.0",
 ]
 all = [
     "semantido[ossie,lint,dev]",
@@ -87,8 +87,17 @@ build = "mkdocs build --clean --strict"
 serve = "mkdocs serve --dev-addr localhost:8000"
 
 [tool.ruff.lint.per-file-ignores]
-# Example scripts import models for their registration side effect
-"examples/**" = ["F401"]
+# Example scripts import models for their registration side effect (F401).
+# RUF012: semantic annotations (synonyms, sample_values, ...) are declared as
+#         plain mutable class attributes on the models — that IS the pattern.
+# SIM115/PLW1510/BLE001: illustrative demos open files, shell out and probe
+#         broadly on purpose; production guidance lives in the library, not here.
+"examples/**" = ["F401", "RUF012", "SIM115", "PLW1510", "BLE001"]
+# The linter guards sqlglot parsing with `except Exception` by design: any
+# parse failure becomes a finding rather than crashing the lint run.
+"src/semantido/lint/linter.py" = ["BLE001"]
+# Test fixture models use the same mutable-class-attribute annotation idiom.
+"tests/**" = ["RUF012"]
 
 [tool.black]
 target-version = ["py311", "py312", "py313"]

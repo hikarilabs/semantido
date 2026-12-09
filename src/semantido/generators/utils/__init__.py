@@ -15,18 +15,18 @@
 """Semnatido specific utility functions for handling slqalchemy metadata exports
 andß time-aware columns."""
 
-from semantido.generators.utils.time_grain import (
-    normalize_time_grain,
-    check_grain_supported_by_type,
-)
 from semantido.generators.utils.sqlalchemy_mapping import (
-    map_sqlalchemy_type,
     build_join_condition,
+    map_sqlalchemy_type,
+)
+from semantido.generators.utils.time_grain import (
+    check_grain_supported_by_type,
+    normalize_time_grain,
 )
 
 __all__ = [
-    "normalize_time_grain",
+    "build_join_condition",
     "check_grain_supported_by_type",
     "map_sqlalchemy_type",
-    "build_join_condition",
+    "normalize_time_grain",
 ]

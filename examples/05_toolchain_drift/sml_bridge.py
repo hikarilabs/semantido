@@ -25,6 +25,7 @@ Five injectable mutations, each is a documented real-world generator failure:
 from dataclasses import dataclass
 
 from authored_stack import GLOSSARY
+
 from semantido.concepts import (
     ConceptRegistry,
     ExternalMapping,

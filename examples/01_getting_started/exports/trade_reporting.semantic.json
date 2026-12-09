@@ -157,6 +157,32 @@
                     "transaction_reference"
                 ]
             ],
+            "foreign_keys": [
+                {
+                    "columns": [
+                        "buyer_id"
+                    ],
+                    "references": [
+                        "counterparties.counterparty_id"
+                    ]
+                },
+                {
+                    "columns": [
+                        "instrument_id"
+                    ],
+                    "references": [
+                        "instruments.instrument_id"
+                    ]
+                },
+                {
+                    "columns": [
+                        "seller_id"
+                    ],
+                    "references": [
+                        "counterparties.counterparty_id"
+                    ]
+                }
+            ],
             "synonyms": [
                 "MiFIR reports",
                 "transaction reports",
@@ -252,6 +278,24 @@
             "primary_key": [
                 "trade_party_id"
             ],
+            "foreign_keys": [
+                {
+                    "columns": [
+                        "counterparty_id"
+                    ],
+                    "references": [
+                        "counterparties.counterparty_id"
+                    ]
+                },
+                {
+                    "columns": [
+                        "trade_id"
+                    ],
+                    "references": [
+                        "trade_reports.trade_id"
+                    ]
+                }
+            ],
             "synonyms": [
                 "trade counterparty roles",
                 "party roles"
@@ -305,6 +349,16 @@
                 [
                     "uti"
                 ]
+            ],
+            "foreign_keys": [
+                {
+                    "columns": [
+                        "instrument_id"
+                    ],
+                    "references": [
+                        "instruments.instrument_id"
+                    ]
+                }
             ],
             "synonyms": [
                 "trades",
@@ -436,6 +490,16 @@
             "description": "Daily mark-to-market valuations per trade (EMIR Art. 11 / action type V). One row per trade per valuation date.",
             "primary_key": [
                 "valuation_id"
+            ],
+            "foreign_keys": [
+                {
+                    "columns": [
+                        "trade_id"
+                    ],
+                    "references": [
+                        "trade_reports.trade_id"
+                    ]
+                }
             ],
             "synonyms": [
                 "valuations",

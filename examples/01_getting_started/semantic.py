@@ -18,6 +18,16 @@ was documentation: true when written, unverifiable afterwards.
 import sys
 from pathlib import Path
 
+from models.concepts import registry
+from models.trade_reporting import (
+    Counterparty,
+    Instrument,
+    MifirTransaction,
+    TradeParty,
+    TradeReport,
+    TradeValuation,
+)
+
 from semantido import SemanticDeclarativeBase
 from semantido.exporters import (
     to_groundings_file,
@@ -26,16 +36,6 @@ from semantido.exporters import (
     to_ossie_yaml,
 )
 from semantido.lint import lint_layer
-
-from models.concepts import registry
-from models.trade_reporting import (  # noqa: F401  (import registers the models)
-    Counterparty,
-    Instrument,
-    MifirTransaction,
-    TradeParty,
-    TradeReport,
-    TradeValuation,
-)
 
 OUT = Path(__file__).parent / "exports"
 

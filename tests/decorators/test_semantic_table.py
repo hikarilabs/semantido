@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String
+
 from semantido.decorators.semantic_table import semantic_table
 from semantido.models.declarative_base import SemanticDeclarativeBase
 

@@ -1,0 +1,148 @@
+# Tier 1 — the semantic overlay.
+#
+# Everything the Schema Registry does NOT know and never will: the rules,
+# the sign conventions, the concept bindings, the stream-shape semantics.
+# This file is owned by humans. `reflect.py` merges it onto the physical
+# schema reflected from schema_registry/*.avsc to produce generated_models.py.
+#
+# Keys are Kafka topic names. Under each topic:
+#   table:   semantics for the whole topic (-> @semantic_table arguments)
+#   columns: semantics per field (dotted paths allowed, e.g. margin.initial)
+#
+# Schema evolution regenerates the *physical* layer and never touches this
+# file, so evolving an Avro schema can never silently rewrite human meaning.
+
+exchange.executions:
+  table:
+    class_name: Executions
+    description: >-
+      Exchange executions (fills). EVENT stream: every record is an immutable
+      fact, so aggregates over the full topic are valid.
+    synonyms: [fills, executions, matches]
+    concept: execution
+    time_dimension: exec_time
+    application_context: >-
+      Event stream — COUNT/SUM over the whole topic is correct. A fill is not
+      a position: a BUY fill can reduce a short. Never infer position
+      direction from side.
+  columns:
+    uti:
+      concept: uti
+    member_code:
+      concept: clearing_member
+    side:
+      description: >-
+        BUY or SELL of THIS fill. This is not direction: a BUY can close a
+        short. Position direction lives in etd.positions.net_quantity.
+      sample_values: [BUY, SELL]
+      synonyms: [buy/sell]
+    quantity:
+      description: Filled lots, always positive.
+    exec_time:
+      description: >-
+        Business clock: epoch millis when the exchange matched the order. Use
+        THIS for trade-time questions, never the Kafka ingestion timestamp
+        (_meta.timestamp), which only records when the broker received the row.
+      synonyms: [execution time, match time, trade time]
+
+etd.clearing-events:
+  table:
+    class_name: ClearingEvents
+    description: >-
+      C7-style clearing lifecycle events. EVENT stream: aggregate freely.
+    synonyms: [clearing events, lifecycle events]
+    time_dimension: event_time
+    application_context: >-
+      Event stream. The 'counterparty' on this topic is the CLEARING MEMBER,
+      not the EMIR-reporting counterparty. Do not join member codes here to
+      LEIs on emir.trade-reports — they identify different things at
+      different grains.
+  columns:
+    uti:
+      concept: uti
+    counterparty_member:
+      concept: clearing_member
+      description: >-
+        The clearing member on this event. The source system labels this
+        'counterparty'; it is NOT the EMIR-reporting counterparty and is not
+        LEI-identified.
+      synonyms: [counterparty, clearing member, member]
+    event_type:
+      sample_values: [NOVATION, GIVE_UP, TAKE_UP, POSITION_NETTING, TRADE_CORRECTION]
+    event_time:
+      description: >-
+        Business clock: epoch millis the clearing system booked the event.
+        Not the Kafka ingestion timestamp.
+      synonyms: [event time, booking time]
+
+etd.positions:
+  table:
+    class_name: Positions
+    description: >-
+      COMPACTED state topic: netted positions per (member, account, contract).
+      Each record SUPERSEDES the previous one for its key.
+    synonyms: [positions, net positions, position state]
+    concept: position_snapshot
+    time_dimension: as_of
+    application_context: >-
+      COMPACTED topic. The only valid aggregate is over latest-per-key state:
+      in Lenses SQL, group by position_key and take the max-offset (max _meta.offset)
+      record BEFORE aggregating. A naive SUM(net_quantity) over the topic sums
+      every superseded historical snapshot and double-counts.
+  columns:
+    member_code:
+      concept: clearing_member
+    contract:
+      synonyms: [symbol, product]
+    net_quantity:
+      concept: net_position
+      description: >-
+        Signed net lots: positive LONG, negative SHORT. THIS — not execution
+        side — is position direction. 'Who is short FDAX?' means
+        net_quantity < 0 on the latest snapshot per key.
+      synonyms: [net position, position]
+      application_rules:
+        - Signed; do not take ABS() unless the question asks for gross.
+        - Read latest-per-key first; never SUM across the compacted history.
+    margin.initial:
+      description: Initial margin requirement in account currency.
+      synonyms: [initial margin, IM]
+    margin.variation:
+      description: Variation margin (daily settlement) in account currency.
+      synonyms: [variation margin, VM]
+    as_of:
+      description: >-
+        Business clock: epoch millis the snapshot was computed as of. For
+        latest-per-key use the Kafka offset, not this field.
+
+emir.trade-reports:
+  table:
+    class_name: TradeReports
+    description: >-
+      EMIR Refit dual-sided trade reports. Both counterparties report the same
+      UTI; one record per reporting side. EVENT stream.
+    synonyms: [trade reports, EMIR reports]
+    time_dimension: report_time
+    application_context: >-
+      Dual-sided: each contract appears twice (once per reporting side), so
+      COUNT(*) double-counts contracts — use COUNT(DISTINCT uti). 'Counterparty'
+      here is the EMIR-reporting legal entity, identified by LEI — a different
+      concept from the clearing member on etd.clearing-events.
+  columns:
+    uti:
+      concept: uti
+    reporting_counterparty_lei:
+      concept: counterparty_emir
+      description: >-
+        LEI of the EMIR-reporting counterparty (Refit Table 1 Field 4). The
+        legal party to the contract — not the clearing member.
+      synonyms: [counterparty, reporting counterparty, LEI]
+    other_counterparty_lei:
+      concept: lei
+    action_type:
+      sample_values: [NEWT, MODI, EROR, TERM]
+    notional:
+      description: Contract notional. Always positive; direction is not on this topic.
+      synonyms: [notional, trade size]
+    report_time:
+      description: "Business clock: epoch millis the report was generated."

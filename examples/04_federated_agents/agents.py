@@ -24,9 +24,9 @@ identical across conditions; only grounding differs.
 from dataclasses import dataclass, field
 from typing import Optional
 
+from alignment import SUBSTITUTABLE, Alignment, Verdict
 from sqlalchemy import create_engine, func, select
 
-from alignment import SUBSTITUTABLE, Alignment, Verdict
 from semantido.concepts import ConceptRegistry
 from semantido.generators.semantic_layer import SemanticLayer
 
@@ -52,7 +52,7 @@ class Response:
     rows: list[tuple] = field(default_factory=list)
     grounding: dict[str, str] = field(default_factory=dict)
     provenance: list[str] = field(default_factory=list)
-    refusal: Optional[str] = None
+    refusal: str | None = None
 
 
 class Institution:
@@ -178,9 +178,11 @@ class ConceptResolver:
             ]
             if not candidates:
                 return None, [
-                    f"{role}: no bridge for foreign concept "
-                    f"{request.asking_namespace}:{foreign_id} — "
-                    "NO_BRIDGE, asking for clarification instead of guessing"
+                    (
+                        f"{role}: no bridge for foreign concept "
+                        f"{request.asking_namespace}:{foreign_id} — "
+                        "NO_BRIDGE, asking for clarification instead of guessing"
+                    )
                 ]
             best = max(candidates, key=lambda a: a.verdict)
             if best.verdict not in SUBSTITUTABLE:
@@ -189,7 +191,7 @@ class ConceptResolver:
                     f"{foreign_id} vs local {best.concept_a}: "
                     + "; ".join(best.reasons)
                 ]
-            table, column = inst.column_for_concept(best.concept_a)
+            _table, column = inst.column_for_concept(best.concept_a)
             caveat = ""
             if column is None:
                 # Descend: a realized local concept that is NARROWER than
@@ -201,7 +203,7 @@ class ConceptResolver:
                         ConceptRelation.BROADER,
                         best.concept_a,
                     ) in local.relations:
-                        table, column = inst.column_for_concept(local_id)
+                        _table, column = inst.column_for_concept(local_id)
                         if column is not None:
                             caveat = (
                                 f" (narrower proxy {local_id}: covers only "
@@ -210,8 +212,10 @@ class ConceptResolver:
                             break
             if column is None:
                 return None, [
-                    f"{role}: concept {best.concept_a} has no realized_by "
-                    "column in this schema and no realized narrower proxy"
+                    (
+                        f"{role}: concept {best.concept_a} has no realized_by "
+                        "column in this schema and no realized narrower proxy"
+                    )
                 ]
             grounding[role] = column.name
             provenance.append(

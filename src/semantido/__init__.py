@@ -33,16 +33,16 @@ from semantido.models.declarative_base import SemanticDeclarativeBase
 from semantido.models.semantic_base import SemanticBase
 
 __all__ = [
-    "__version__",
     "Concept",
     "ConceptRegistry",
     "ConceptRelation",
     "ExternalMapping",
     "MappingRelation",
     "OntologySource",
+    "SQLAlchemySemanticBridge",
     "SemanticBase",
     "SemanticDeclarativeBase",
     "SemanticLayer",
-    "SQLAlchemySemanticBridge",
+    "__version__",
     "semantic_table",
 ]

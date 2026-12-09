@@ -205,6 +205,7 @@ columns: list[Column]
 primary_key: str | None
 schema: str | None = None
 unique_keys: list[list[str]] | None = None   # v0.5.0 — extracted UniqueConstraints, PK excluded
+foreign_keys: list[ForeignKeyInfo] | None = None  # v0.6.0 — composite FKs kept as groups
 synonyms: list[str] | None = None
 sql_filters: list[str] | None = None
 application_context: str | None = None
@@ -212,6 +213,20 @@ business_context: str | None = None
 time_dimension: str | None = None
 concept: str | None = None           # v0.4.0
 ```
+
+### `ForeignKeyInfo` (v0.6.0)
+
+```python
+columns: list[str]        # local columns, in declaration order
+references: list[str]     # aligned "table.column" targets
+```
+
+One per `ForeignKeyConstraint`, extracted from SQLAlchemy's
+`Table.foreign_key_constraints`. A composite foreign key is a single
+`ForeignKeyInfo` with several aligned `columns`/`references`, so it is
+distinguishable from several independent single-column FKs that happen to
+target the same table. The per-column `Column.is_foreign_key` / `references`
+fields are unchanged, so existing consumers keep working.
 
 ### `Column`
 

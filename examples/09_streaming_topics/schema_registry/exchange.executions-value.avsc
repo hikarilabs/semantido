@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "Execution",
+  "namespace": "exchange.executions",
+  "doc": "An exchange match (fill) for one order leg. Event stream: every record is a new fact, so aggregates over the whole topic are valid.",
+  "fields": [
+    { "name": "execution_id", "type": "string", "doc": "Exchange-assigned fill identifier." },
+    { "name": "uti", "type": "string", "doc": "Unique Trade Identifier of the contract this fill belongs to." },
+    { "name": "symbol", "type": "string", "doc": "Exchange product symbol, e.g. FDAX, FESX." },
+    { "name": "side", "type": "string", "doc": "BUY or SELL — the side of THIS fill, not the resulting position direction." },
+    { "name": "quantity", "type": "long", "doc": "Filled quantity in lots. Always positive." },
+    { "name": "price", "type": "double", "doc": "Fill price in the product's quote convention." },
+    { "name": "member_code", "type": "string", "doc": "Clearing member that submitted the order." },
+    { "name": "exec_time", "type": { "type": "long", "logicalType": "timestamp-millis" }, "doc": "Epoch millis when the exchange matched the order." }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "TradeReport",
+  "namespace": "emir.trade-reports",
+  "doc": "EMIR Refit dual-sided trade report. Both counterparties report the same UTI; this topic carries one record per reporting side.",
+  "fields": [
+    { "name": "report_key", "type": "string", "doc": "Composite identity uti|reporting_counterparty_lei." },
+    { "name": "uti", "type": "string", "doc": "Unique Trade Identifier (ISO 23897), shared bilaterally." },
+    { "name": "reporting_counterparty_lei", "type": "string", "doc": "LEI of the reporting counterparty (EMIR Refit Table 1 Field 4)." },
+    { "name": "other_counterparty_lei", "type": ["null", "string"], "default": null, "doc": "LEI of the other counterparty. Null when not an LEI-identified entity." },
+    { "name": "action_type", "type": "string", "doc": "EMIR action type: NEWT, MODI, EROR or TERM." },
+    { "name": "notional", "type": "double", "doc": "Contract notional. Always positive; direction is not carried here." },
+    { "name": "notional_currency", "type": "string", "doc": "ISO 4217 currency of the notional." },
+    { "name": "symbol", "type": "string", "doc": "Exchange product symbol of the underlying." },
+    { "name": "report_time", "type": { "type": "long", "logicalType": "timestamp-millis" }, "doc": "Epoch millis the report was generated." }
+  ]
+}

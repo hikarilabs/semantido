@@ -17,7 +17,7 @@ grounding file stays with the deployment it describes, and
   recorded, so the binding needs review).
 """
 
-from typing import Any, Optional, Union
+from typing import Any
 
 from semantido.generators.semantic_layer import SemanticLayer
 
@@ -77,7 +77,7 @@ def to_groundings_dict(layer: SemanticLayer) -> dict[str, Any]:
             entry["columns"] = sorted(anchors[concept_id]["columns"])
         groundings[concept_id] = entry
 
-    namespace: Optional[str] = registry.namespace if registry else None
+    namespace: str | None = registry.namespace if registry else None
     return {
         "format": GROUNDINGS_FORMAT,
         "version": GROUNDINGS_VERSION,
@@ -109,7 +109,7 @@ def to_groundings_file(layer: SemanticLayer, file_path: str) -> None:
         f.write(to_groundings_yaml(layer))
 
 
-def load_groundings(source: Union[str, dict[str, Any]]) -> dict[str, Any]:
+def load_groundings(source: str | dict[str, Any]) -> dict[str, Any]:
     """Loads and shape-checks a groundings document.
 
     Args:
@@ -142,5 +142,9 @@ def load_groundings(source: Union[str, dict[str, Any]]) -> dict[str, Any]:
             f"format={GROUNDINGS_FORMAT!r}"
         )
     if not isinstance(document.get("groundings"), dict):
-        raise ValueError("Groundings document has no 'groundings' mapping")
+        # Public contract: an invalid groundings document is a ValueError,
+        # not a TypeError about the argument's type.
+        raise ValueError(  # noqa: TRY004
+            "Groundings document has no 'groundings' mapping"
+        )
     return document

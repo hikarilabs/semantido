@@ -1,0 +1,9 @@
+{
+  "type": "record",
+  "name": "ExecutionKey",
+  "namespace": "exchange.executions",
+  "doc": "Key schema for exchange.executions. One fill per execution_id.",
+  "fields": [
+    { "name": "execution_id", "type": "string", "doc": "Exchange-assigned fill identifier." }
+  ]
+}

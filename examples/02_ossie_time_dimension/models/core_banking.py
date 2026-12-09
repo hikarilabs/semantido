@@ -24,8 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 
 from semantido import SemanticDeclarativeBase, semantic_table
-from semantido.generators.semantic_layer import TimeGrain
-from semantido.generators.semantic_layer import PrivacyLevel
+from semantido.generators.semantic_layer import PrivacyLevel, TimeGrain
 
 
 @semantic_table(

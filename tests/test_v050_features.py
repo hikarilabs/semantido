@@ -27,7 +27,6 @@ from semantido.generators.concept_registry import ConceptRegistry, exact_match
 from semantido.generators.semantic_layer import Relationship, RelationshipType
 from semantido.lint import Finding, Severity, lint_layer
 
-
 # --------------------------------------------------------------------- #
 # Fixture: a miniature vendor cross-reference domain                     #
 # --------------------------------------------------------------------- #
@@ -179,7 +178,7 @@ class TestSubsetIsolation:
         subset.concepts["isin"].mappings.append(exact_match("iso6166", "iso6166:other"))
         subset.concepts["isin"].relations.append(
             next(iter(subset.concepts["isin"].relations), None)
-            or (list(registry.concepts["figi"].relations)[0])
+            or next(iter(registry.concepts["figi"].relations))
         )
         assert registry.concepts["isin"].synonyms != ["mutated"]
         assert len(registry.concepts["isin"].mappings) == 1
@@ -291,7 +290,7 @@ class TestLint:
         assert any("master.sql_filters[0]" == f.location for f in findings)
 
     def test_sl002_unknown_column_in_filter(self):
-        registry, layer = build_domain()
+        _, layer = build_domain()
         layer.tables["master"].sql_filters = ["state = 'ACTIVE'"]
         findings = lint_layer(layer)
         assert "SL002" in codes(findings)

@@ -8,7 +8,7 @@
 **Code-native semantic layer authoring for SQLAlchemy.** Annotate your
 models where they live and generate LLM-ready schema context for
 text-to-SQL agents, RAG pipelines, and BI tools, as JSON, Markdown, or
-vendor-neutral [Apache Ossie](https://open-semantic-interchange.org) YAML.
+vendor-neutral [Apache Ossie](https://ossie.apache.org) YAML.
 
 -----
 
@@ -116,7 +116,7 @@ layer = SemanticDeclarativeBase.sync_semantic_layer()
 
 to_json(layer)                                      # structured JSON
 to_markdown(layer)                                  # LLM prompt context
-to_ossie_yaml(layer, model_name="commerce")         # Apache OOssie  interchange (requires [ossie])
+to_ossie_yaml(layer, model_name="commerce")         # Apache Ossie interchange (requires [ossie])
 ```
 
 Relationships, join conditions, cardinality, foreign keys, and primary
@@ -145,7 +145,7 @@ Exporters
   values pruned by default.
 - **Markdown** (`to_markdown`, `to_markdown_file`) — formatted for direct
   inclusion in LLM prompts for text-to-SQL and agentic analytics.
-- **Apche Ossie YAML** (`to_ossie_dict`, `to_ossie_yaml`) — the
+- **[Apache Ossie](https://ossie.apache.org) YAML** (`to_ossie_dict`, `to_ossie_yaml`) — the
   [Open Semantic Interchange](https://open-semantic-interchange.org)
   format for exchanging semantic models across the wider data stack.
   Time dimensions are curated on export: declared axes are flagged
@@ -162,13 +162,14 @@ Start here:
 | | Example | Demonstrates |
 |---|---|---|
 | 01 | [`01_getting_started`](examples/01_getting_started) | Full walkthrough: concepts, grain, exports, lint gate |
-| 02 | [`02_osi_time_dimension`](examples/02_osi_time_dimension) | Time dimensions and the eight-false-axes problem |
-| 03 | [`03_md_vs_osi_context`](examples/03_md_vs_osi_context) | Markdown vs Ossie YAML as text-to-SQL context |
+| 02 | [`02_ossie_time_dimension`](examples/02_ossie_time_dimension) | Time dimensions and the eight-false-axes problem |
+| 03 | [`03_md_vs_ossie_context`](examples/03_md_vs_ossie_context) | Markdown vs Ossie YAML as text-to-SQL context |
 | 04 | [`04_federated_agents`](examples/04_federated_agents) | Cross-institution concept alignment |
 | 05 | [`05_toolchain_drift`](examples/05_toolchain_drift) | Drift between an authored and a generated registry |
 | 06 | [`06_groundings_and_lint`](examples/06_groundings_and_lint) | Groundings lifecycle and the checks that guard it |
 | 07 | [`07_security_master`](examples/07_security_master) | Grain, fan-out, and the limits of static checking |
 | 08 | [`08_release_timeline`](examples/08_release_timeline) | What each release could express and enforce |
+| 09 | [`09_streaming_topics`](examples/09_streaming_topics) | Declarative base without a database: reflecting Kafka topics into the same semantic layer |
 
 `01_getting_started` is a synthetic EMIR/MiFIR regulatory reporting subset
 that deliberately encodes four classic text-to-SQL failure modes. Three are

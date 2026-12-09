@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Optional, Union
+from typing import Any
 
 
 class Severity(Enum):
@@ -206,47 +206,54 @@ def _check_joins(
                     concept_id = column_concepts.get((side.table, side.name))
                     grain = grains.get(concept_id) if concept_id else None
                     sides.append((side.table, side.name, concept_id, grain))
-            if len(sides) == 2 and sides[0][2] and sides[1][2]:
-                # SL009 — denotation: the registry asserts these two concepts
-                # are not the same thing, and the join equates them anyway.
-                # Independent of grain: two concepts may share a grain and
-                # still denote different things (the EMIR/MiFIR "counterparty"
-                # homonym is exactly this shape).
-                if sides[0][2] != sides[1][2] and _asserted_distinct(
-                    registry, sides[0][2], sides[1][2]
-                ):
-                    findings.append(
-                        Finding(
-                            "SL009",
-                            Severity.ERROR,
-                            location,
-                            f"join equates concepts asserted DISTINCT_FROM: "
-                            f"{sides[0][0]}.{sides[0][1]} is "
-                            f"{sides[0][2]!r} but {sides[1][0]}.{sides[1][1]} "
-                            f"is {sides[1][2]!r} — these are different "
-                            "concepts that share a surface form. Where they "
-                            "also share a value space the join will match "
-                            "rows, silently returning a plausible answer to "
-                            "a question nobody asked",
-                        )
+            # SL009 — denotation: the registry asserts these two concepts
+            # are not the same thing, and the join equates them anyway.
+            # Independent of grain: two concepts may share a grain and
+            # still denote different things (the EMIR/MiFIR "counterparty"
+            # homonym is exactly this shape).
+            if (
+                len(sides) == 2
+                and sides[0][2]
+                and sides[1][2]
+                and sides[0][2] != sides[1][2]
+                and _asserted_distinct(registry, sides[0][2], sides[1][2])
+            ):
+                findings.append(
+                    Finding(
+                        "SL009",
+                        Severity.ERROR,
+                        location,
+                        f"join equates concepts asserted DISTINCT_FROM: "
+                        f"{sides[0][0]}.{sides[0][1]} is "
+                        f"{sides[0][2]!r} but {sides[1][0]}.{sides[1][1]} "
+                        f"is {sides[1][2]!r} — these are different "
+                        "concepts that share a surface form. Where they "
+                        "also share a value space the join will match "
+                        "rows, silently returning a plausible answer to "
+                        "a question nobody asked",
                     )
-            if len(sides) == 2 and sides[0][3] and sides[1][3]:
-                if sides[0][3] != sides[1][3]:
-                    findings.append(
-                        Finding(
-                            "SL008",
-                            Severity.ERROR,
-                            location,
-                            f"grain-mismatched join: "
-                            f"{sides[0][0]}.{sides[0][1]} is "
-                            f"{sides[0][2]!r} (grain {sides[0][3]!r}) but "
-                            f"{sides[1][0]}.{sides[1][1]} is "
-                            f"{sides[1][2]!r} (grain {sides[1][3]!r}) — "
-                            "identifiers at different grains occupy "
-                            "different value spaces, so this equality "
-                            "matches nothing",
-                        )
+                )
+            if (
+                len(sides) == 2
+                and sides[0][3]
+                and sides[1][3]
+                and sides[0][3] != sides[1][3]
+            ):
+                findings.append(
+                    Finding(
+                        "SL008",
+                        Severity.ERROR,
+                        location,
+                        f"grain-mismatched join: "
+                        f"{sides[0][0]}.{sides[0][1]} is "
+                        f"{sides[0][2]!r} (grain {sides[0][3]!r}) but "
+                        f"{sides[1][0]}.{sides[1][1]} is "
+                        f"{sides[1][2]!r} (grain {sides[1][3]!r}) — "
+                        "identifiers at different grains occupy "
+                        "different value spaces, so this equality "
+                        "matches nothing",
                     )
+                )
     return findings
 
 
@@ -276,31 +283,30 @@ def _check_sample_values(layer_dict) -> list[Finding]:
                                 f"column is declared {data_type}",
                             )
                         )
-                elif any(t in data_type for t in _BOOLEAN_TYPES):
-                    if text.lower() not in (
-                        "true",
-                        "false",
-                        "0",
-                        "1",
-                        "t",
-                        "f",
-                    ):
-                        findings.append(
-                            Finding(
-                                "SL004",
-                                Severity.WARNING,
-                                location,
-                                f"sample {sample!r} is not boolean-like but "
-                                f"the column is declared {data_type}",
-                            )
+                elif any(t in data_type for t in _BOOLEAN_TYPES) and text.lower() not in (
+                    "true",
+                    "false",
+                    "0",
+                    "1",
+                    "t",
+                    "f",
+                ):
+                    findings.append(
+                        Finding(
+                            "SL004",
+                            Severity.WARNING,
+                            location,
+                            f"sample {sample!r} is not boolean-like but "
+                            f"the column is declared {data_type}",
                         )
+                    )
     return findings
 
 
 def _check_synonym_collisions(layer_dict, column_concepts) -> list[Finding]:
     findings = []
     table_claims: dict[str, list[str]] = {}
-    column_claims: dict[str, list[tuple[str, Optional[str]]]] = {}
+    column_claims: dict[str, list[tuple[str, str | None]]] = {}
     for table_name, table in layer_dict.get("tables", {}).items():
         for synonym in table.get("synonyms") or []:
             table_claims.setdefault(synonym.strip().lower(), []).append(table_name)
@@ -507,7 +513,7 @@ def _check_groundings(schema, registry, groundings) -> list[Finding]:
 
 def lint_layer(
     layer,
-    groundings: Union[str, dict[str, Any], None] = None,
+    groundings: str | dict[str, Any] | None = None,
 ) -> list[Finding]:
     """Runs all static checks against a semantic layer.
 

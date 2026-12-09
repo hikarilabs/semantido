@@ -124,16 +124,16 @@ price = registry.concept(
 )
 
 __all__ = [
-    "registry",
-    "lei",
-    "uti",
-    "transaction_reference",
-    "isin",
     "counterparty_emir",
-    "party_mifir",
+    "isin",
+    "lei",
     "notional",
-    "valuation",
+    "party_mifir",
     "price",
+    "registry",
+    "transaction_reference",
+    "uti",
+    "valuation",
 ]
 
 # --- what this registry does NOT protect you from -------------------------

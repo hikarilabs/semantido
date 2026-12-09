@@ -14,9 +14,9 @@
 
 """Defines the data structures for the semantic representation of the database schema."""
 
-from enum import Enum
-from typing import Optional, Any
 from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
 
 from semantido.generators.concept_registry import ConceptRegistry
 
@@ -117,18 +117,18 @@ class Column:
     data_type: str
     description: str
     privacy_level: PrivacyLevel
-    sample_values: Optional[list[str]] = None
-    synonyms: Optional[list[str]] = None
+    sample_values: list[str] | None = None
+    synonyms: list[str] | None = None
     is_foreign_key: bool = False
-    references: Optional[str] = None  # Format: table.column
-    application_rules: Optional[list[str]] = None
+    references: str | None = None  # Format: table.column
+    application_rules: list[str] | None = None
 
     # Apache Ossie Extended Field
-    is_time_dimension: Optional[bool] = False
-    time_grain: Optional[TimeGrain] = None
+    is_time_dimension: bool | None = False
+    time_grain: TimeGrain | None = None
 
     # Concept tier (v0.4.0): id of the registered concept this column realizes
-    concept: Optional[str] = None
+    concept: str | None = None
 
 
 @dataclass
@@ -165,20 +165,20 @@ class Table:
     name: str
     description: str
     columns: list[Column]
-    primary_key: Optional[list[str]]
-    schema: Optional[str] = None
-    unique_keys: Optional[list[list[str]]] = None
-    foreign_keys: Optional[list[ForeignKeyInfo]] = None
-    synonyms: Optional[list[str]] = None
-    sql_filters: Optional[list[str]] = None
-    application_context: Optional[str] = None
-    business_context: Optional[str] = None
+    primary_key: list[str] | None
+    schema: str | None = None
+    unique_keys: list[list[str]] | None = None
+    foreign_keys: list[ForeignKeyInfo] | None = None
+    synonyms: list[str] | None = None
+    sql_filters: list[str] | None = None
+    application_context: str | None = None
+    business_context: str | None = None
 
     # Apache Ossie Extended Field
-    time_dimension: Optional[str] = None
+    time_dimension: str | None = None
 
     # Concept tier (v0.4.0): id of the registered concept this table realizes
-    concept: Optional[str] = None
+    concept: str | None = None
 
 
 @dataclass
@@ -217,7 +217,7 @@ class SemanticLayer:
     tables: dict[str, Table] = field(default_factory=dict[str, Table])
     relationships: list[Relationship] = field(default_factory=list[Relationship])
     application_glossary: dict[str, str] = field(default_factory=dict[dict, str])
-    concept_registry: Optional[ConceptRegistry] = None
+    concept_registry: ConceptRegistry | None = None
 
     def add_table(self, table: Table):
         """

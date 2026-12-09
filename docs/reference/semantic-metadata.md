@@ -116,7 +116,7 @@ Extracted automatically. You never author this.
 | Concern | Source |
 |---|---|
 | Primary keys | Mapper |
-| Foreign keys, `references` (`table.column`) | Mapper |
+| Foreign keys — per column (`is_foreign_key`, `references`) and per constraint (`Table.foreign_keys`, composite FKs kept as aligned groups — v0.6.0) | Mapper |
 | Relationships, join conditions, cardinality | Mapper |
 | Column data types (normalised) | Mapper |
 | `schema` | `__table_args__` |

@@ -1,8 +1,8 @@
 import pytest
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
-from semantido import semantic_table, SemanticDeclarativeBase
+from semantido import SemanticDeclarativeBase, semantic_table
 from semantido.generators.semantic_layer import PrivacyLevel
 
 

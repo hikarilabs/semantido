@@ -1,0 +1,450 @@
+{
+    "tables": {
+        "emir.trade-reports": {
+            "name": "emir.trade-reports",
+            "description": "EMIR Refit dual-sided trade reports. Both counterparties report the same UTI; one record per reporting side. EVENT stream.",
+            "primary_key": [
+                "report_key"
+            ],
+            "synonyms": [
+                "trade reports",
+                "EMIR reports"
+            ],
+            "application_context": "Dual-sided: each contract appears twice (once per reporting side), so COUNT(*) double-counts contracts \u2014 use COUNT(DISTINCT uti). 'Counterparty' here is the EMIR-reporting legal entity, identified by LEI \u2014 a different concept from the clearing member on etd.clearing-events.",
+            "time_dimension": "report_time",
+            "columns": [
+                {
+                    "name": "report_key",
+                    "data_type": "VARCHAR",
+                    "description": "Composite identity uti|reporting_counterparty_lei.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "uti",
+                    "data_type": "VARCHAR",
+                    "description": "Unique Trade Identifier (ISO 23897), shared bilaterally.",
+                    "is_foreign_key": false,
+                    "concept": "uti"
+                },
+                {
+                    "name": "reporting_counterparty_lei",
+                    "data_type": "VARCHAR",
+                    "description": "LEI of the EMIR-reporting counterparty (Refit Table 1 Field 4). The legal party to the contract \u2014 not the clearing member.",
+                    "synonyms": [
+                        "counterparty",
+                        "reporting counterparty",
+                        "LEI"
+                    ],
+                    "is_foreign_key": false,
+                    "concept": "counterparty_emir"
+                },
+                {
+                    "name": "other_counterparty_lei",
+                    "data_type": "VARCHAR",
+                    "description": "LEI of the other counterparty. Null when not an LEI-identified entity.",
+                    "is_foreign_key": false,
+                    "concept": "lei"
+                },
+                {
+                    "name": "action_type",
+                    "data_type": "VARCHAR",
+                    "description": "EMIR action type: NEWT, MODI, EROR or TERM.",
+                    "sample_values": [
+                        "NEWT",
+                        "MODI",
+                        "EROR",
+                        "TERM"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "notional",
+                    "data_type": "DECIMAL",
+                    "description": "Contract notional. Always positive; direction is not on this topic.",
+                    "synonyms": [
+                        "notional",
+                        "trade size"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "notional_currency",
+                    "data_type": "VARCHAR",
+                    "description": "ISO 4217 currency of the notional.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "symbol",
+                    "data_type": "VARCHAR",
+                    "description": "Exchange product symbol of the underlying.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "report_time",
+                    "data_type": "TIMESTAMP",
+                    "description": "Business clock: epoch millis the report was generated.",
+                    "is_foreign_key": false,
+                    "is_time_dimension": true
+                }
+            ]
+        },
+        "etd.clearing-events": {
+            "name": "etd.clearing-events",
+            "description": "C7-style clearing lifecycle events. EVENT stream: aggregate freely.",
+            "primary_key": [
+                "event_id"
+            ],
+            "synonyms": [
+                "clearing events",
+                "lifecycle events"
+            ],
+            "application_context": "Event stream. The 'counterparty' on this topic is the CLEARING MEMBER, not the EMIR-reporting counterparty. Do not join member codes here to LEIs on emir.trade-reports \u2014 they identify different things at different grains.",
+            "time_dimension": "event_time",
+            "columns": [
+                {
+                    "name": "event_id",
+                    "data_type": "VARCHAR",
+                    "description": "Clearing-system event identifier.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "uti",
+                    "data_type": "VARCHAR",
+                    "description": "Unique Trade Identifier of the affected contract.",
+                    "is_foreign_key": false,
+                    "concept": "uti"
+                },
+                {
+                    "name": "event_type",
+                    "data_type": "VARCHAR",
+                    "description": "NOVATION, GIVE_UP, TAKE_UP, POSITION_NETTING or TRADE_CORRECTION.",
+                    "sample_values": [
+                        "NOVATION",
+                        "GIVE_UP",
+                        "TAKE_UP",
+                        "POSITION_NETTING",
+                        "TRADE_CORRECTION"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "counterparty_member",
+                    "data_type": "VARCHAR",
+                    "description": "The clearing member on this event. The source system labels this 'counterparty'; it is NOT the EMIR-reporting counterparty and is not LEI-identified.",
+                    "synonyms": [
+                        "counterparty",
+                        "clearing member",
+                        "member"
+                    ],
+                    "is_foreign_key": false,
+                    "concept": "clearing_member"
+                },
+                {
+                    "name": "symbol",
+                    "data_type": "VARCHAR",
+                    "description": "Exchange product symbol.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "quantity",
+                    "data_type": "INTEGER",
+                    "description": "Event quantity in lots. Always positive.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "account",
+                    "data_type": "VARCHAR",
+                    "description": "Account type: A (agent/client) or P (principal/house).",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "event_time",
+                    "data_type": "TIMESTAMP",
+                    "description": "Business clock: epoch millis the clearing system booked the event. Not the Kafka ingestion timestamp.",
+                    "synonyms": [
+                        "event time",
+                        "booking time"
+                    ],
+                    "is_foreign_key": false,
+                    "is_time_dimension": true
+                }
+            ]
+        },
+        "etd.positions": {
+            "name": "etd.positions",
+            "description": "COMPACTED state topic: netted positions per (member, account, contract). Each record SUPERSEDES the previous one for its key.",
+            "primary_key": [
+                "position_key"
+            ],
+            "synonyms": [
+                "positions",
+                "net positions",
+                "position state"
+            ],
+            "application_context": "COMPACTED topic. The only valid aggregate is over latest-per-key state: in Lenses SQL, group by position_key and take the max-offset (max _meta.offset) record BEFORE aggregating. A naive SUM(net_quantity) over the topic sums every superseded historical snapshot and double-counts.",
+            "time_dimension": "as_of",
+            "concept": "position_snapshot",
+            "columns": [
+                {
+                    "name": "position_key",
+                    "data_type": "VARCHAR",
+                    "description": "Composite identity member_code|account|contract.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "member_code",
+                    "data_type": "VARCHAR",
+                    "description": "Clearing member holding the position.",
+                    "is_foreign_key": false,
+                    "concept": "clearing_member"
+                },
+                {
+                    "name": "account",
+                    "data_type": "VARCHAR",
+                    "description": "Account type: A (agent/client) or P (principal/house).",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "contract",
+                    "data_type": "VARCHAR",
+                    "description": "Exchange product symbol, e.g. FDAX.",
+                    "synonyms": [
+                        "symbol",
+                        "product"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "net_quantity",
+                    "data_type": "INTEGER",
+                    "description": "Signed net lots: positive LONG, negative SHORT. THIS \u2014 not execution side \u2014 is position direction. 'Who is short FDAX?' means net_quantity < 0 on the latest snapshot per key.",
+                    "synonyms": [
+                        "net position",
+                        "position"
+                    ],
+                    "is_foreign_key": false,
+                    "application_rules": [
+                        "Signed; do not take ABS() unless the question asks for gross.",
+                        "Read latest-per-key first; never SUM across the compacted history."
+                    ],
+                    "concept": "net_position"
+                },
+                {
+                    "name": "margin_initial",
+                    "data_type": "DECIMAL",
+                    "description": "Lenses path `margin.initial`. Initial margin requirement in account currency.",
+                    "synonyms": [
+                        "initial margin",
+                        "IM"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "margin_variation",
+                    "data_type": "DECIMAL",
+                    "description": "Lenses path `margin.variation`. Variation margin (daily settlement) in account currency.",
+                    "synonyms": [
+                        "variation margin",
+                        "VM"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "as_of",
+                    "data_type": "TIMESTAMP",
+                    "description": "Business clock: epoch millis the snapshot was computed as of. For latest-per-key use the Kafka offset, not this field.",
+                    "is_foreign_key": false,
+                    "is_time_dimension": true
+                }
+            ]
+        },
+        "exchange.executions": {
+            "name": "exchange.executions",
+            "description": "Exchange executions (fills). EVENT stream: every record is an immutable fact, so aggregates over the full topic are valid.",
+            "primary_key": [
+                "execution_id"
+            ],
+            "synonyms": [
+                "fills",
+                "executions",
+                "matches"
+            ],
+            "application_context": "Event stream \u2014 COUNT/SUM over the whole topic is correct. A fill is not a position: a BUY fill can reduce a short. Never infer position direction from side.",
+            "time_dimension": "exec_time",
+            "concept": "execution",
+            "columns": [
+                {
+                    "name": "execution_id",
+                    "data_type": "VARCHAR",
+                    "description": "Exchange-assigned fill identifier.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "uti",
+                    "data_type": "VARCHAR",
+                    "description": "Unique Trade Identifier of the contract this fill belongs to.",
+                    "is_foreign_key": false,
+                    "concept": "uti"
+                },
+                {
+                    "name": "symbol",
+                    "data_type": "VARCHAR",
+                    "description": "Exchange product symbol, e.g. FDAX, FESX.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "side",
+                    "data_type": "VARCHAR",
+                    "description": "BUY or SELL of THIS fill. This is not direction: a BUY can close a short. Position direction lives in etd.positions.net_quantity.",
+                    "sample_values": [
+                        "BUY",
+                        "SELL"
+                    ],
+                    "synonyms": [
+                        "buy/sell"
+                    ],
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "quantity",
+                    "data_type": "INTEGER",
+                    "description": "Filled lots, always positive.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "price",
+                    "data_type": "DECIMAL",
+                    "description": "Fill price in the product's quote convention.",
+                    "is_foreign_key": false
+                },
+                {
+                    "name": "member_code",
+                    "data_type": "VARCHAR",
+                    "description": "Clearing member that submitted the order.",
+                    "is_foreign_key": false,
+                    "concept": "clearing_member"
+                },
+                {
+                    "name": "exec_time",
+                    "data_type": "TIMESTAMP",
+                    "description": "Business clock: epoch millis when the exchange matched the order. Use THIS for trade-time questions, never the Kafka ingestion timestamp (_meta.timestamp), which only records when the broker received the row.",
+                    "synonyms": [
+                        "execution time",
+                        "match time",
+                        "trade time"
+                    ],
+                    "is_foreign_key": false,
+                    "is_time_dimension": true
+                }
+            ]
+        }
+    },
+    "concepts": {
+        "namespace": "etd",
+        "sources": {
+            "etd_streaming": {
+                "namespace": "urn:hikarilabs:etd-streaming",
+                "version": "1.0.0"
+            }
+        },
+        "concepts": {
+            "clearing_member": {
+                "label": "Counterparty",
+                "definition": "The clearing member on a clearing event or position, identified by a member code. Called 'counterparty' in the clearing system, but it is NOT the EMIR-reporting counterparty and is not LEI-identified.",
+                "definition_checksum": "ffa98eeb21c3",
+                "grain": "clearing_member",
+                "synonyms": [
+                    "counterparty",
+                    "clearing member",
+                    "member"
+                ],
+                "relations": [
+                    {
+                        "relation": "distinct_from",
+                        "concept": "counterparty_emir"
+                    }
+                ]
+            },
+            "counterparty_emir": {
+                "label": "Counterparty",
+                "definition": "EMIR Refit Table 1 Field 4: the reporting counterparty, a legal party to the derivative contract, identified by LEI. The same legal entity may also be a clearing member, but the two roles are distinct concepts.",
+                "definition_checksum": "6f1243b8446f",
+                "grain": "legal_entity",
+                "synonyms": [
+                    "counterparty",
+                    "reporting counterparty"
+                ],
+                "relations": [
+                    {
+                        "relation": "distinct_from",
+                        "concept": "clearing_member"
+                    }
+                ]
+            },
+            "execution": {
+                "label": "execution",
+                "definition": "An immutable exchange fill. An event: every record is a new fact, so aggregating across the whole stream is valid. A fill is not a position \u2014 a BUY fill can reduce a short.",
+                "definition_checksum": "df072139acc5",
+                "grain": "execution",
+                "synonyms": [
+                    "fill",
+                    "match"
+                ],
+                "relations": [
+                    {
+                        "relation": "distinct_from",
+                        "concept": "position_snapshot"
+                    }
+                ]
+            },
+            "lei": {
+                "label": "lei",
+                "definition": "ISO 17442 Legal Entity Identifier. Identifies a legal entity, not a clearing relationship and not an account.",
+                "definition_checksum": "5d6a987296ba",
+                "grain": "legal_entity",
+                "synonyms": [
+                    "LEI",
+                    "legal entity identifier"
+                ]
+            },
+            "net_position": {
+                "label": "net position",
+                "definition": "Signed net lots held on a position snapshot: positive LONG, negative SHORT. This \u2014 not execution side \u2014 is position direction.",
+                "definition_checksum": "ef28abb78f36",
+                "grain": "position_snapshot",
+                "synonyms": [
+                    "net quantity",
+                    "net position",
+                    "position"
+                ]
+            },
+            "position_snapshot": {
+                "label": "position snapshot",
+                "definition": "The netted position state for one (member, account, contract) key at a point in time, published to a COMPACTED topic. Each record supersedes the previous one for its key: only latest-per-key is a position; any aggregate over the full history double-counts.",
+                "definition_checksum": "dbdef38a0c69",
+                "grain": "position_snapshot",
+                "synonyms": [
+                    "position state",
+                    "net position snapshot"
+                ],
+                "relations": [
+                    {
+                        "relation": "distinct_from",
+                        "concept": "execution"
+                    }
+                ]
+            },
+            "uti": {
+                "label": "uti",
+                "definition": "Unique Trade Identifier per ISO 23897. Identifies one derivative contract, shared bilaterally: both counterparties report the same UTI.",
+                "definition_checksum": "f7504e90ca75",
+                "grain": "contract",
+                "synonyms": [
+                    "UTI",
+                    "trade identifier"
+                ]
+            }
+        }
+    },
+    "relationships": []
+}

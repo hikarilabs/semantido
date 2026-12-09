@@ -166,6 +166,9 @@ The same layer as a machine-readable tree — empty values pruned by default, so
       "name": "orders",
       "description": "Customer orders — one row per order.",
       "primary_key": "order_id",
+      "foreign_keys": [
+        { "columns": ["customer_id"], "references": ["customers.customer_id"] }
+      ],
       "synonyms": ["orders", "purchases"],
       "business_context": "total_amount is gross, including tax and shipping.",
       "time_dimension": "ordered_at",
@@ -229,6 +232,16 @@ This is the format for when *your own code* is the consumer — chunking for ret
                 "name": "orders",
                 "description": "Customer orders \u2014 one row per order.",
                 "primary_key": "order_id",
+                "foreign_keys": [
+                    {
+                        "columns": [
+                            "customer_id"
+                        ],
+                        "references": [
+                            "customers.customer_id"
+                        ]
+                    }
+                ],
                 "synonyms": [
                     "orders",
                     "purchases"

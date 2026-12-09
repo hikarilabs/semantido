@@ -13,18 +13,18 @@ text-to-SQL failure modes the benchmark targets:
 """
 
 from sqlalchemy import (
+    Boolean,
     Column,
-    Integer,
-    String,
-    Numeric,
     Date,
     DateTime,
     ForeignKey,
-    Boolean,
+    Integer,
+    Numeric,
+    String,
 )
 from sqlalchemy.orm import relationship
 
-from semantido import semantic_table, SemanticDeclarativeBase
+from semantido import SemanticDeclarativeBase, semantic_table
 from semantido.generators.semantic_layer import PrivacyLevel, TimeGrain
 
 

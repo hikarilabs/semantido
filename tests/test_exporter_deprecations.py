@@ -25,7 +25,7 @@ def test_alias_warns_and_names_replacement(old, new):
     alias = getattr(exporters, old)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017 - only the deprecation warning is under test
             alias(None, model_name="irrelevant")
     assert caught, f"{old}() did not warn"
     assert caught[0].category is DeprecationWarning

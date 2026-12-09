@@ -1,7 +1,8 @@
 from sqlalchemy import Column, ForeignKey, ForeignKeyConstraint, Integer
-from semantido.models.declarative_base import SemanticDeclarativeBase
-from semantido.generators.semantic_layer import PrivacyLevel, RelationshipType
+
 from semantido.exporters.json_exporter import to_json
+from semantido.generators.semantic_layer import PrivacyLevel, RelationshipType
+from semantido.models.declarative_base import SemanticDeclarativeBase
 
 
 def test_semantic_layer_generation_from_sqlalchemy(models):

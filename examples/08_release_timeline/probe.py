@@ -49,7 +49,7 @@ def capabilities() -> dict:
         else ("to_osi_yaml" if hasattr(ex, "to_osi_yaml") else None)
     )
     try:
-        import semantido.lint  # noqa: F401
+        import semantido.lint
 
         cap["lint"] = True
     except Exception:
@@ -62,7 +62,7 @@ def available_checks() -> list[str]:
         import re
         from pathlib import Path
 
-        import semantido.lint as lint
+        from semantido import lint
 
         src = Path(lint.__file__).read_text()
         return sorted(set(re.findall(r"SL0\d{2}", src)))
@@ -236,6 +236,6 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         print(json.dumps({"version": "ERROR", "error": f"{type(exc).__name__}: {exc}"}))
         sys.exit(0)
