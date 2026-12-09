@@ -1,0 +1,11 @@
+STRUCTURAL COMPARISON — signal presence per context
+================================================================
+signal                                                   ddl          semantic semantic_plus_ddl
+column names + types                                       Y                 Y                 Y
+revenue glossary (net not gross)                           -                 Y                 Y
+default filter (cancelled)                                 -                 Y                 Y
+sample values                                              Y                 Y                 Y
+
+ddl               :    447 chars (~111 tokens)
+semantic          :   1641 chars (~410 tokens)
+semantic_plus_ddl :   2119 chars (~529 tokens)

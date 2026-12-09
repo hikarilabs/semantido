@@ -1,0 +1,16 @@
+STRUCTURAL COMPARISON — signal presence per context
+================================================================
+signal                                                   ddl          semantic semantic_plus_ddl
+column names + types                                       Y                 Y                 Y
+amount glossary (notional vs exposure)                     -                 Y                 Y
+sign convention (BYER/SLLR)                                -                 Y                 Y
+fan-out warning (filter one role)                          -                 Y                 Y
+default filter action_type                                 -                 Y                 Y
+default filter report_status                               -                 Y                 Y
+sample values (REPORTING role)                             -                 Y                 Y
+latest-valuation rule                                      -                 Y                 Y
+concept definitions / grains                               -                 Y                 Y
+
+ddl               :   2456 chars (~614 tokens)
+semantic          :  15903 chars (~3975 tokens)
+semantic_plus_ddl :  18390 chars (~4597 tokens)

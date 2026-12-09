@@ -2,7 +2,8 @@
 
 Each folder is self-contained and runnable. 01 is the full walkthrough and is
 current with v0.5; 02–05 demonstrate earlier feature sets; 06–08 cover grain,
-groundings and lint in depth; 09 points the same library at Kafka topics.
+groundings and lint in depth; 09 points the same library at Kafka topics; 10
+measures the accuracy a semantic layer buys over a bare schema dump.
 
 |    | Example                   | Demonstrates                                           | Needs                   |
 |----|---------------------------|--------------------------------------------------------|-------------------------|
@@ -15,6 +16,7 @@ groundings and lint in depth; 09 points the same library at Kafka topics.
 | 07 | `07_security_master`      | Grain, fan-out, and the limits of static checks        | `semantido[lint]`       |
 | 08 | `08_release_timeline`     | What each release could express and enforce            | git checkout            |
 | 09 | `09_streaming_topics`     | Declarative base without a database — reflecting Kafka topics into the same semantic layer, streaming failure modes, a failure-aware benchmark | `semantido[lint,ossie]` |
+| 10 | `10_correctness_benchmark`| DDL vs. semantic context as text-to-SQL accuracy, cross-model (Claude + GPT), deterministic scoring | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` |
 
 ## Where to start
 
