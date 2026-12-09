@@ -11,14 +11,18 @@ What semantido does is remove a specific and dominant class of error: the model 
 
 ## What we measured
 
-We benchmarked LLM SQL generation accuracy across two schemas: a production fitness-tracking schema (`mushiki_bench`, private) and a synthetic EMIR/MiFIR regulatory reporting schema (`regreport_bench`, public), against GPT-4o and Claude Sonnet, with a shared scoring engine.
+The benchmark is public and re-runnable. [`examples/10_correctness_benchmark`](https://github.com/hikarilabs/semantido/tree/main/examples/10_correctness_benchmark) takes one annotated schema — the synthetic EMIR/MiFIR model from [example 01](https://github.com/hikarilabs/semantido/tree/main/examples/01_getting_started) — and serializes it three ways as the *only* context for a text-to-SQL prompt: a bare `CREATE TABLE` dump, semantido's semantic export, and both together. Six probes each hinge on one signal the semantic export carries and DDL cannot; scoring is deterministic regex over the generated SQL. Every figure below regenerates with `python benchmark.py --trials 5`.
 
-Two findings:
+Measured across current Claude and GPT models (Opus, Sonnet, GPT-5; five trials each):
 
-- **Semantic context improved accuracy by ~22 percentage points on average.**
-- **Raw DDL had negative marginal value.** Adding a full `CREATE TABLE` dump to a prompt that already carried semantic context made results *worse*.
+- **Semantic context lifted accuracy from ~37% to 100% — +63 percentage points on average** (+53 to +70 across models). Given the semantic layer, every model answered every probe correctly; on the bare DDL each missed between half and two-thirds of them.
+- **A DDL dump added *on top of* the semantic context bought nothing** — +0pp for all three models. It did not help. (Nor can it be shown to hurt here: the semantic condition is already at ceiling, so there is no room to fall. Whether raw DDL *actively costs* accuracy needs a harder probe set that leaves the semantic condition below 100% — the mechanism below predicts it can, but this run does not demonstrate it.)
 
-The second result surprises people. The mechanism is mundane: DDL is long, uniform, and uninformative about meaning. It pushes the ratio of signal to tokens down and gives the model more plausible-looking wrong columns to choose from. The `to_markdown` exporter emits no DDL for exactly this reason.
+The mechanism is mundane: DDL is long, uniform, and uninformative about meaning. It pushes the ratio of signal to tokens down and hands the model more plausible-looking wrong columns to choose from. The `to_markdown` exporter emits no DDL for exactly this reason.
+
+The misses cluster precisely where theory predicts — the signals a `CREATE TABLE` statement cannot carry. On DDL alone, no model filtered the fan-out bridge to a single role, applied either default filter, or knew the `BYER`/`SLLR` direction codes. The two probes DDL did pass have self-describing column names (`valuation_amount` on `trade_valuations`), so the model reached the right column unaided.
+
+To measure the lift on **your** schema, copy [`bring_your_own_schema.py`](https://github.com/hikarilabs/semantido/blob/main/examples/10_correctness_benchmark/bring_your_own_schema.py), annotate your models, write a handful of probes, and run it against the questions your users actually ask.
 
 ## The three failure modes
 
@@ -55,7 +59,7 @@ Note the shape: the description carries the *fix*, not just the warning. A model
 
 ### Amount ambiguity
 
-`notional`, `notional_eur`, `mtm_value`, `collateral_value` — four columns, all plausibly "the amount". This is what `synonyms` and precise `description` exist for, and it is where most of the 22 points come from.
+`notional`, `notional_eur`, `mtm_value`, `collateral_value` — four columns, all plausibly "the amount". This is what `synonyms` and precise `description` exist for, and it is where much of the lift comes from.
 
 The same problem in the time domain — four plausible date columns — is severe enough to get [its own model](../guides/modelling-time.md).
 
@@ -83,6 +87,6 @@ semantido is step zero. It is the highest-leverage single change, and it is not 
 
 ## In short
 
-- Semantic context bought ~22pp; raw DDL cost accuracy.
+- Semantic context bought +63pp on a public, re-runnable benchmark; adding raw DDL on top bought nothing.
 - The wins come from naming the three things schemas never say: fan-out, sign, and ambiguity.
 - Correctness is a system. semantido is one component of it, and only claims to be.
