@@ -34,8 +34,8 @@ from questions import QUESTIONS
 
 # Models live in example 01 — single source of truth, no duplication.
 sys.path.insert(0, str(Path(__file__).parent.parent / "01_getting_started"))
-from models.concepts import registry  # noqa: E402
-from models.trade_reporting import (  # noqa: E402,F401  (import populates metadata)
+from models.concepts import registry
+from models.trade_reporting import (
     Counterparty,
     Instrument,
     MifirTransaction,
@@ -44,7 +44,7 @@ from models.trade_reporting import (  # noqa: E402,F401  (import populates metad
     TradeValuation,
 )
 
-from semantido import SemanticDeclarativeBase  # noqa: E402
+from semantido import SemanticDeclarativeBase
 
 GLOSSARY = {
     "UTI": "Unique Trade Identifier per ISO 23897",

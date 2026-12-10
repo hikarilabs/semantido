@@ -33,10 +33,9 @@ models, scores deterministically, and prints the two headline deltas.
 import sys
 from pathlib import Path
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
-
 import engine
 from engine import BenchmarkSpec
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String
 
 from semantido import SemanticDeclarativeBase, semantic_table
 from semantido.generators.semantic_layer import PrivacyLevel

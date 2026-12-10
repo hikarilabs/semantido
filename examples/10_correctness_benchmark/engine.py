@@ -22,9 +22,9 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
 try:
     from dotenv import load_dotenv
@@ -248,7 +248,7 @@ def run_eval(contexts, models, trials, questions, out_dir: Path) -> None:
                     except urllib.error.HTTPError as exc:
                         sql = f"<HTTP {exc.code}: {exc.read().decode()[:200]}>"
                         passed = False
-                    except Exception as exc:  # noqa: BLE001 — record, don't abort
+                    except Exception as exc:
                         sql = f"<error: {exc}>"
                         passed = False
                     rows.append(
