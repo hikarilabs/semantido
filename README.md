@@ -2,7 +2,7 @@
 
 [![PyPI - Version](https://img.shields.io/pypi/v/semantido.svg)](https://pypi.org/project/semantido)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/semantido.svg)](https://pypi.org/project/semantido)
-[![CI](https://github.com/hikarilabs/semantido/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/hikarilabs/semantido/actions/workflows/ci.yml?query=branch%3Amain)
+[![CI](https://github.com/hikarilabs/semantido/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hikarilabs/semantido/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://spdx.org/licenses/Apache-2.0.html)
 
 **Code-native semantic layer authoring for SQLAlchemy.** Annotate your
