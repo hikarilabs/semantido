@@ -11,7 +11,7 @@ description: semantido is Apache-2.0, all of it. There is no paid tier. Here is 
 
 Everything documented on this site is in `pip install semantido`.
 
-This is worth stating plainly because the pattern in this category is the opposite: an open library that stops exactly where the useful part begins. `semantido` isn't structured that way, and the reason is structural rather than generous — it's a library that produces a document. There is no server to host, no seat to meter, no execution to bill. The natural boundary for a paid tier doesn't exist.
+This is worth stating plainly because the pattern in this category is the opposite: an open library that stops exactly where the useful part begins. `semantido` isn't structured that way, and the reason is structural rather than generous - it's a library that produces a document. There is no server to host, no seat to meter, no execution to bill. The natural boundary for a paid tier doesn't exist.
 
 ## What does that mean for you?
 
@@ -25,13 +25,13 @@ This is worth stating plainly because the pattern in this category is the opposi
 
 **Alpha** (`Development Status :: 3 - Alpha`). Concretely:
 
-- The **authoring surface** — `@semantic_table`, the `<column>_*` conventions — is used in production and won't break without a deprecation path.
+- The **authoring surface** - `@semantic_table`, the `<column>_*` conventions - is used in production and won't break without a deprecation path.
 - **Exporter output** is less settled. The Apache Ossie exporter targets a spec that is itself pre-1.0 (`0.3.0.dev0`) and will move as the spec does.
 - **Pin the version** if you snapshot-test exports. See [Versioning and CI](guides/versioning-and-ci.md#snapshot-the-export).
 
 ## Contributing
 
-Contributions are welcomed and encouraged — see [CONTRIBUTING.md](https://github.com/hikarilabs/semantido/blob/main/CONTRIBUTING.md).
+Contributions are welcomed and encouraged - see [CONTRIBUTING.md](https://github.com/hikarilabs/semantido/blob/main/CONTRIBUTING.md).
 
 ```console
 git clone https://github.com/hikarilabs/semantido.git
@@ -41,7 +41,7 @@ uv sync --extra dev
 
 The dev extra pins the CI toolchain exactly (pytest, mypy, pylint, ruff), so a green run locally means a green run in CI.
 
-The highest-value contributions are usually **not** features. They're annotation patterns from schemas that break the current model — a fan-out shape the docs don't cover, a time-dimension case the audit demoter gets wrong, an SQLAlchemy construct the bridge mishandles. The library is small on purpose; keeping it small is a feature.
+The highest-value contributions are usually **not** features. They're annotation patterns from schemas that break the current model - a fan-out shape the docs don't cover, a time-dimension case the audit demoter gets wrong, an SQLAlchemy construct the bridge mishandles. The library is small on purpose; keeping it small is a feature.
 
 ## Commercial help
 

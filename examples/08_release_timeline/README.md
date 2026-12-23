@@ -1,4 +1,4 @@
-# 08 — Release timeline
+# 08 - Release timeline
 
 One fixed schema, every semantido release. What could you express, and what
 would it have caught?
@@ -16,13 +16,13 @@ the same tags reproduces the table exactly.
 
 `probe.py` builds the same three-table security master under whichever release
 is installed, detecting the API at runtime rather than assuming it. On releases
-without `grain=`, it authors without grain instead of crashing — so the table
+without `grain=`, it authors without grain instead of crashing - so the table
 shows what each release *could express*, not what it errored on.
 
 `run_timeline.py` creates a git worktree per tag, installs each in turn, runs
 the probe, and tabulates.
 
-Token counts are a deterministic proxy — 4 characters per token — chosen so
+Token counts are a deterministic proxy - 4 characters per token - chosen so
 the number is comparable across releases and reproducible without a tokenizer.
 It is not a billing figure.
 
@@ -45,7 +45,7 @@ landed together in 0.5.0. Before that the registry could say two concepts were
 distinct but not at what level either one identified its subject.
 
 **Enforcement is cheap once meaning is declared.** Going from 8 checks to 10
-in 0.5.3 cost nothing structurally — the declarations were already there. The
+in 0.5.3 cost nothing structurally - the declarations were already there. The
 expensive release was 0.5.0.
 
 **Context cost is flat.** 629 to 660 tokens across the whole history, a 5%
@@ -54,7 +54,7 @@ a semantic layer is, context budget is not it.
 
 **And the column that matters never moves.** `isin = isin` is silent in every
 release ever shipped. That is the join that returns twelve rows for one
-instrument — 25% signal, decaying to 7% as vendor coverage grows. The join
+instrument - 25% signal, decaying to 7% as vendor coverage grows. The join
 that *is* caught, `isin = ric`, returns an empty set: loud, obvious, cheap.
 
 Six releases of steadily better tooling, and the most expensive failure mode

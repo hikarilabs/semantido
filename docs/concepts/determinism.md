@@ -1,6 +1,6 @@
 ---
 title: Why is the output deterministic?
-description: semantido exports are a pure function of your model files — byte-identical, committable, diffable, cacheable.
+description: semantido exports are a pure function of your model files - byte-identical, committable, diffable, cacheable.
 ---
 
 # Why is the output deterministic?
@@ -13,7 +13,7 @@ This sounds like an implementation detail. It is the reason the artifacts are us
 
 **You can commit the export.** A generated `model.ossie.yaml` in the repo is only meaningful if regenerating it on an unchanged schema produces no diff. Otherwise, the file churns on every CI run, and everyone learns to ignore it.
 
-**You can diff the export.** This is the one that matters in regulated environments. When the definition of `notional` changes, the diff shows exactly that — a semantic change, isolated, reviewable, attributable to a commit and an author. "The AI decided" is not an audit response. "Here is the versioned definition, here is the PR, here is the reviewer" is.
+**You can diff the export.** This is the one that matters in regulated environments. When the definition of `notional` changes, the diff shows exactly that - a semantic change, isolated, reviewable, attributable to a commit and an author. "The AI decided" is not an audit response. "Here is the versioned definition, here is the PR, here is the reviewer" is.
 
 **You can test the export.** A snapshot test on the generated Markdown is a real regression test. It fails when someone drops an annotation, which is exactly the failure you cannot otherwise see.
 
@@ -36,7 +36,7 @@ Some semantic layer systems get smarter over time: they store confirmed question
 
 semantido has no such loop, on purpose.
 
-A memory system makes the layer's output a function of its usage history. That is the right trade for a hosted product with a feedback UI. It is the wrong trade for an artifact that has to be reproducible from the repo alone — you can no longer regenerate last quarter's semantic model from last quarter's commit, because the memory has moved on.
+A memory system makes the layer's output a function of its usage history. That is the right trade for a hosted product with a feedback UI. It is the wrong trade for an artifact that has to be reproducible from the repo alone - you can no longer regenerate last quarter's semantic model from last quarter's commit, because the memory has moved on.
 
 **Keep the substrate deterministic and put the learning above it.** If you want query recall, build it in your pipeline: store the confirmed pairs, retrieve them, and concatenate them with the semantido export. The context layer stays reproducible; the example layer gets to be adaptive.
 

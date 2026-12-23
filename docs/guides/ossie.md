@@ -1,6 +1,6 @@
 ---
 title: Apache Ossie (Open Semantic Interchange)
-description: Export a vendor-neutral semantic model — how the mapping works, what's lossy, and why you'd want it.
+description: Export a vendor-neutral semantic model - how the mapping works, what's lossy, and why you'd want it.
 ---
 
 # Apache Ossie (Open Semantic Interchange)
@@ -20,7 +20,7 @@ to_ossie_yaml(layer, model_name="commerce", path="model.ossie.yaml")
 to_ossie_dict(layer, model_name="commerce")     # no PyYAML needed
 ```
 
-Only YAML serialisation needs PyYAML. `to_ossie_dict()` works on the core installation — useful if you're handing the structure to a JSON API or your own writer.
+Only YAML serialisation needs PyYAML. `to_ossie_dict()` works on the core installation - useful if you're handing the structure to a JSON API or your own writer.
 
 ## Why bother
 
@@ -80,7 +80,7 @@ nonportable_extensions:
 
 Affected: `privacy_level`, `sample_values`, `sql_filters`, `time_grain`, primary-time-dimension primacy, and concept bindings.
 
-**This is the lossy part, and it's worth being clear-eyed about.** A consumer that doesn't know the `SEMANTIDO` vendor will read the datasets, fields, descriptions, and relationships fine — and silently drop the privacy classification and the sample values. If your reason for exporting is to carry the classification somewhere, verify the consumer reads extensions before you rely on it.
+**This is the lossy part, and it's worth being clear-eyed about.** A consumer that doesn't know the `SEMANTIDO` vendor will read the datasets, fields, descriptions, and relationships fine - and silently drop the privacy classification and the sample values. If your reason for exporting is to carry the classification somewhere, verify the consumer reads extensions before you rely on it.
 
 !!! danger "Filters and privacy levels are not enforced downstream"
     With the [Apache Ossie converters](https://github.com/apache/ossie-converters) semantido is tested against, `sql_filters` and `privacy_level` do not take effect in any of these:
@@ -101,7 +101,7 @@ The Apache Ossie exporter does something the other exporters don't: it takes a p
 - Declared secondary axes (`<col>_is_time_dimension = True`) → `dimension.is_time: true`, no primacy claim
 - Temporal columns matching the audit pattern → **demoted**: `dimension.is_time: false`, plus `Operational audit timestamp — do not use as a time axis for business questions.`
 
-That demotion is active, not passive. Saying nothing about `created_at` is not neutral — a model looking for a date column will find it. See [Modeling time](modelling-time.md) for overriding the pattern.
+That demotion is active, not passive. Saying nothing about `created_at` is not neutral - a model looking for a date column will find it. See [Modeling time](modelling-time.md) for overriding the pattern.
 
 ## Models some consumers refuse
 
@@ -133,4 +133,4 @@ to_ossie_yaml(
 
 ## Commit the output
 
-The export is [deterministic](../concepts/determinism.md), so a committed `model.ossie.yaml` produces no diff until a definition actually changes — at which point the diff *is* the semantic change, isolated and reviewable. That property is most of the why the format is worth having in the repo at all.
+The export is [deterministic](../concepts/determinism.md), so a committed `model.ossie.yaml` produces no diff until a definition actually changes - at which point the diff *is* the semantic change, isolated and reviewable. That property is most of the why the format is worth having in the repo at all.

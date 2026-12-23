@@ -1,6 +1,6 @@
 ---
 title: How does an agent consume semantido context?
-description: The three delivery paths — prompt context, structured JSON, and interchange — and how to choose between them.
+description: The three delivery paths - prompt context, structured JSON, and interchange - and how to choose between them.
 ---
 
 # How does an agent consume semantido context?
@@ -9,7 +9,7 @@ description: The three delivery paths — prompt context, structured JSON, and i
 
 There are three paths, and they are not interchangeable.
 
-## Path 1 — Markdown in the system prompt
+## Path 1 - Markdown in the system prompt
 
 The simplest thing that works, and for most schemas it is the right answer.
 
@@ -25,15 +25,15 @@ Rules: return only SQL. Respect all application rules stated above.
 """
 ```
 
-**Use when:** the whole schema fits comfortably in context — roughly up to 30–50 tables, depending on how richly annotated they are.
+**Use when:** the whole schema fits comfortably in context - roughly up to 30–50 tables, depending on how richly annotated they are.
 
 **The failure mode is silent.** As the schema grows, the model doesn't error; it just starts attending less well to any given table. Accuracy degrades gradually, and you will not get a signal. Watch for it; measure it.
 
-## Path 2 — Retrieval over the layer
+## Path 2 - Retrieval over the layer
 
 Above a certain size, the whole layer stops being the right prompt. Chunk it and retrieve.
 
-Because `SemanticLayer` is a plain dataclass tree, you can chunk it yourself at whatever grain suits — usually per table:
+Because `SemanticLayer` is a plain dataclass tree, you can chunk it yourself at whatever grain suits - usually per table:
 
 ```python
 layer = Base.sync_semantic_layer()
@@ -52,11 +52,11 @@ Two things to get right:
 - **Embed the synonyms.** They exist precisely to catch the vocabulary mismatch between how a user asks and how a column is named. Leaving them out of the embedded text wastes the annotation.
 - **Always include relationships for retrieved tables.** Retrieving `orders` and `customers` without the join between them produces a model that invents one. Relationships live on `layer.relationships`; filter them by the retrieved table set and append.
 
-## Path 3 — Tool-served over MCP
+## Path 3 - Tool-served over MCP
 
 Instead of stuffing context into a prompt, serve it. The agent retrieves the models it needs, when it needs them, through a tool call.
 
-The difference is governance surface. A prompt-stuffed schema is all-or-nothing — every request carries every table, whether the caller is entitled to it or not. A tool-served schema is a place you can put access control, filtering, and audit.
+The difference is governance surface. A prompt-stuffed schema is all-or-nothing - every request carries every table, whether the caller is entitled to it or not. A tool-served schema is a place you can put access control, filtering, and audit.
 
 See [Integrations](../integrations/overview.md) for the current state of `semantido-mcp`.
 

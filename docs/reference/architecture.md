@@ -13,7 +13,7 @@ semantido/
 ├── decorators/
 │   └── semantic_table.py        # writes dunders onto the class
 ├── models/
-│   ├── semantic_base.py         # SemanticBase mixin — sync_semantic_layer()
+│   ├── semantic_base.py         # SemanticBase mixin - sync_semantic_layer()
 │   └── declarative_base.py      # Base, SemanticDeclarativeBase
 ├── generators/
 │   ├── semantic_bridge.py       # extraction engine: mappers -> SemanticLayer
@@ -23,13 +23,13 @@ semantido/
 │       ├── sqlalchemy_mapping.py    # type normalisation, metadata reads, FK resolution
 │       └── time_grain.py            # grain normalisation + type compatibility
 ├── lint/
-│   └── linter.py                # lint_layer() — SL001–SL010, Tier-2 static
+│   └── linter.py                # lint_layer() - SL001–SL010, Tier-2 static
 └── exporters/
     ├── json_exporter.py
     ├── markdown_exporter.py     # tiered: schema / enriched / concepts
     ├── ossie_exporter.py
     ├── skos_exporter.py         # SKOS Turtle concept scheme
-    ├── groundings_exporter.py   # meaning/deployment split — groundings.yaml
+    ├── groundings_exporter.py   # meaning/deployment split - groundings.yaml
     └── utils/
         └── markdown.py          # shared block renderers
 ```
@@ -71,17 +71,17 @@ Three stages: **author** (attributes on classes), **extract** (bridge → IR), *
 
 The obvious design is a `SemanticColumn(...)` wrapper replacing `Column(...)`. `semantido` reads `<column>_description` class attributes instead. This trades IDE support for reach.
 
-A wrapper only annotates columns you construct. The attribute convention annotates **any mapped column** — from a mixin, an inherited base, a `__table__` reflection, a hybrid property. Given that reflection against an existing warehouse is a first-class use case ([see dbt guide](../guides/dbt-and-warehouse-layers.md)), the wrapper design would have excluded it.
+A wrapper only annotates columns you construct. The attribute convention annotates **any mapped column** - from a mixin, an inherited base, a `__table__` reflection, a hybrid property. Given that reflection against an existing warehouse is a first-class use case ([see dbt guide](../guides/dbt-and-warehouse-layers.md)), the wrapper design would have excluded it.
 
 The cost is real and worth naming: typos are silent. That's what the [coverage test](../guides/versioning-and-ci.md#gate-on-coverage) is for.
 
 ## Why the IR exists
 
-The `SemanticLayer` dataclass tree could have been skipped — the bridge could render Markdown directly. It exists because:
+The `SemanticLayer` dataclass tree could have been skipped - the bridge could render Markdown directly. It exists because:
 
 - **Exporters multiply.** N exporters × one IR beat N × mapper-walking code.
 - **It's the test surface.** Asserting on `layer.tables["orders"].time_dimension` is a better test than grepping rendered Markdown.
-- **It's the extension point.** Filter it, scope it, inject a glossary — all before export. The [privacy filtering pattern](../guides/privacy-and-governance.md#what-they-are-actually-for) only works because there's an object between extraction and rendering.
+- **It's the extension point.** Filter it, scope it, inject a glossary - all before export. The [privacy filtering pattern](../guides/privacy-and-governance.md#what-they-are-actually-for) only works because there's an object between extraction and rendering.
 
 Plain dataclasses, no validation framework, no ORM of its own.
 
@@ -96,7 +96,7 @@ See [Determinism](../concepts/determinism.md).
 
 ## The bridge is cached, the layer is not
 
-`get_semantic_bridge()` lazily builds one bridge per base and caches it on the class (`_semantic_bridge`). `sync_semantic_layer()` clears and re-extracts on **every call** — it is a full re-walk, not an incremental update.
+`get_semantic_bridge()` lazily builds one bridge per base and caches it on the class (`_semantic_bridge`). `sync_semantic_layer()` clears and re-extracts on **every call** - it is a full re-walk, not an incremental update.
 
 That's inexpensive but not free. Call it once at startup; don't call it per request. See [Build once](../guides/versioning-and-ci.md#build-once).
 
@@ -104,4 +104,4 @@ That's inexpensive but not free. Call it once at startup; don't call it per requ
 
 No CLI. No server. No config file. No plugin system. No database driver. No query engine.
 
-The library does one thing — mappers in, document out — and the surface is deliberately small enough that the whole thing fits in your head.
+The library does one thing - mappers in, document out - and the surface is deliberately small enough that the whole thing fits in your head.

@@ -1,6 +1,6 @@
 ---
 title: Annotating your models
-description: The full authoring surface — what to write, where, and in what order.
+description: The full authoring surface - what to write, where, and in what order.
 ---
 
 # Annotating your models
@@ -16,7 +16,7 @@ class Order(SemanticDeclarativeBase):
     ...
 ```
 
-If you already have a `DeclarativeBase` of your own, mix in `SemanticBase` instead — it carries the machinery and leaves your base intact:
+If you already have a `DeclarativeBase` of your own, mix in `SemanticBase` instead - it carries the machinery and leaves your base intact:
 
 ```python
 from sqlalchemy.orm import DeclarativeBase
@@ -26,13 +26,13 @@ class Base(SemanticBase, DeclarativeBase):
     pass
 ```
 
-Both give you `Base.sync_semantic_layer()`. Un-annotated models still export, with fallback descriptions (`"Table: orders"`, `"Column: status"`). Adoption is incremental — you can annotate one table today.
+Both give you `Base.sync_semantic_layer()`. Un-annotated models still export, with fallback descriptions (`"Table: orders"`, `"Column: status"`). Adoption is incremental - you can annotate one table today.
 
 ## Table level
 
 ```python
 @semantic_table(
-    description="Customer orders — one row per order.",
+    description="Customer orders - one row per order.",
     synonyms=["orders", "purchases"],
     business_context="total_amount is gross, including tax and shipping.",
     application_context="Checkout and fulfilment.",
@@ -48,9 +48,9 @@ class Order(SemanticDeclarativeBase):
 **Write the grain into the description.** "One row per order" is worth more than any other sentence you will write, because fan-out errors are silent. Compare:
 
 - ❌ `"Order data."`
-- ✅ `"Customer orders — one row per order. Line items are in order_lines."`
+- ✅ `"Customer orders - one row per order. Line items are in order_lines."`
 
-`sql_filters` are SQL fragments for default filtering or row-level security. They are **advisory** — semantido puts them in the export, it does not enforce them. A model can ignore them. Do not treat this as a security control.
+`sql_filters` are SQL fragments for default filtering or row-level security. They are **advisory** - semantido puts them in the export, it does not enforce them. A model can ignore them. Do not treat this as a security control.
 
 ## Column level
 
@@ -65,7 +65,7 @@ class Order(SemanticDeclarativeBase):
     total_amount_description = "Gross order total, including tax and shipping."
     total_amount_synonyms = ["order value", "revenue"]
     total_amount_application_rules = [
-        "Do not SUM across the order_lines join — it fans out."
+        "Do not SUM across the order_lines join - it fans out."
     ]
     status_sample_values = ["PENDING", "SHIPPED", "CANCELLED"]
     email_privacy_level = PrivacyLevel.CONFIDENTIAL
@@ -73,7 +73,7 @@ class Order(SemanticDeclarativeBase):
 
 Full list: [semantic metadata reference](../reference/semantic-metadata.md).
 
-The convention costs you IDE autocomplete on the metadata. It buys you the ability to annotate any mapped column — including from mixins, inherited bases, or `__table__` reflection — without touching the column definition.
+The convention costs you IDE autocomplete on the metadata. It buys you the ability to annotate any mapped column - including from mixins, inherited bases, or `__table__` reflection - without touching the column definition.
 
 !!! warning "Typos are silent"
     `total_ammount_description` doesn't raise. It just doesn't appear. `<column>_*` attributes are read by name; a name that matches no column is ignored. See [Versioning and CI](versioning-and-ci.md) for the coverage check that catches this.
@@ -85,7 +85,7 @@ Join conditions, cardinality, and foreign keys are extracted. You only add *why*
 ```python
     order_lines = relationship("OrderLine", back_populates="order")
     order_lines_relationship_description = (
-        "One row per line item. Joining here multiplies order rows — "
+        "One row per line item. Joining here multiplies order rows - "
         "aggregate order totals before joining."
     )
 ```
@@ -100,7 +100,7 @@ Annotating everything is a bad use of a week. Ordered by return:
 2. **The time dimension.** One line, and it removes an entire error class. See [Modelling time](modelling-time.md).
 3. **The ambiguous amounts.** Wherever three columns could all be "the amount", describe the difference precisely.
 4. **The fan-out rules.** Every bridge and every one-to-many that gets summed.
-5. **Enum meanings**, via `sample_values` — and if the values are codes, spell out what they mean in the description.
+5. **Enum meanings**, via `sample_values` - and if the values are codes, spell out what they mean in the description.
 6. **Synonyms**, on the tables and columns users actually name.
 7. Everything else, if you feel like it.
 

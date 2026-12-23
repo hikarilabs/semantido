@@ -1,4 +1,4 @@
-# 01 — Getting started
+# 01 - Getting started
 
 A synthetic EMIR/MiFIR regulatory reporting schema, annotated end to end.
 Six tables, nine concepts, five grains, exported to four formats and gated
@@ -17,7 +17,7 @@ first say what a thing *is* in the context it is used, then build the graph.
 The file layout follows that argument.
 
 `models/concepts.py` comes first. Every entry is a definition a domain expert
-would recognise — what a UTI identifies, why a notional is not an exposure —
+would recognise - what a UTI identifies, why a notional is not an exposure -
 and only then a node with edges and a grain.
 
 `models/trade_reporting.py` comes second. It is the physical schema, and it
@@ -27,7 +27,7 @@ one place.
 
 `semantic.py` builds the layer, lints it, and exports. The lint step is the
 one that changed in v0.5: before it existed, every annotation in this example
-was documentation — true when written, unverifiable afterwards.
+was documentation - true when written, unverifiable afterwards.
 
 ## The three failure modes
 
@@ -47,7 +47,7 @@ declared. Declaring them turned a comment into a build failure.
 The fourth is not caught and this example says so. Both sides of the fan-out
 join carry the same concept at the same grain, so no shipped check sees it.
 Cardinality is a separate axis from grain and needs the column tuple that
-makes a row unique — see
+makes a row unique - see
 [`examples/07_security_master`](../07_security_master) for the same limit in
 reference data, measured.
 

@@ -1,6 +1,6 @@
 ---
 title: Quickstart with your agent
-description: Wire a semantido export into a text-to-SQL loop — the minimum that works, and the parts you must not skip.
+description: Wire a semantido export into a text-to-SQL loop - the minimum that works, and the parts you must not skip.
 ---
 
 # Quickstart with your agent
@@ -15,13 +15,13 @@ from semantido.exporters import to_markdown
 from myapp.models import Base
 
 client = anthropic.Anthropic()
-layer = Base.sync_semantic_layer()          # once, at startup — not per request
+layer = Base.sync_semantic_layer()          # once, at startup - not per request
 context = to_markdown(layer)
 
 SYSTEM = f"""You are a SQL analyst for a PostgreSQL warehouse.
 
 Return only a SQL query. No prose, no markdown fences.
-Respect every application rule stated below — they encode
+Respect every application rule stated below - they encode
 constraints the schema cannot express.
 
 {context}
@@ -73,7 +73,7 @@ One retry carrying the database's own error message is the highest-leverage loop
 
 ### Read-only, with a cap
 
-Connect with a read-only role and a `statement_timeout`. This is not correctness — it is the difference between a bad query and an incident.
+Connect with a read-only role and a `statement_timeout`. This is not correctness - it is the difference between a bad query and an incident.
 
 ## What semantido is not doing here
 

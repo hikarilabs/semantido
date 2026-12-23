@@ -34,25 +34,25 @@ Your application still talks to the database through SQLAlchemy exactly as it di
 
 **No connection, no credentials, no runtime cost.** `sync_semantic_layer()` reads the mapper registry. You can run it in CI, in a test, or at import time in a process that has no database access at all.
 
-**It runs at build time, not request time.** Build the layer once when your app starts, or generate the artifact in CI and commit it. Rebuilding per request is pure waste — the answer cannot change without a code change.
+**It runs at build time, not request time.** Build the layer once when your app starts, or generate the artifact in CI and commit it. Rebuilding per request is pure waste - the answer cannot change without a code change.
 
 **It is additive.** Nothing about your existing models has to change except adopting `SemanticDeclarativeBase` (or mixing in `SemanticBase`). Unannotated models still export, with generated fallback descriptions.
 
 ## Where it sits relative to the neighbors
 
-**Relative to dbt / your warehouse.** If dbt owns the transformation layer and your SQLAlchemy models read the marts, semantido describes the marts as your application understands them. That may or may not be the right place to author — see [dbt and warehouse layers](../guides/dbt-and-warehouse-layers.md) for when it isn't.
+**Relative to dbt / your warehouse.** If dbt owns the transformation layer and your SQLAlchemy models read the marts, semantido describes the marts as your application understands them. That may or may not be the right place to author - see [dbt and warehouse layers](../guides/dbt-and-warehouse-layers.md) for when it isn't.
 
 **Relative to Cube / AtScale / Wren.** Those are systems that hold semantic definitions and serve queries against them. `semantido` produces a document. Via Apache Ossie, it can *feed* them rather than compete with them: author in code, export to the platform's format, let the platform do execution.
 
-**Relative to a data catalog.** Catalogs are discovery surfaces for humans; `semantido's` output is context for machines. The Apache Ossie export is the bridge — same definitions, catalog-shaped.
+**Relative to a data catalog.** Catalogs are discovery surfaces for humans; `semantido's` output is context for machines. The Apache Ossie export is the bridge - same definitions, catalog-shaped.
 
-**Relative to your agent framework.** `semantido` is upstream of all of it. LangChain, LlamaIndex, a bare API call, Claude Code — they consume a string. `semantido` produces the string.
+**Relative to your agent framework.** `semantido` is upstream of all of it. LangChain, LlamaIndex, a bare API call, Claude Code - they consume a string. `semantido` produces the string.
 
 ## Two schemas, one truth
 
 The awkward case is worth naming: your OLTP models are SQLAlchemy, but the agent queries a warehouse where the same concepts have different names.
 
-`semantido` describes what its mappers describe. If the warehouse table is a different shape, annotating the OLTP model does not help — the agent gets accurate descriptions of the wrong schema, which is worse than nothing.
+`semantido` describes what its mappers describe. If the warehouse table is a different shape, annotating the OLTP model does not help - the agent gets accurate descriptions of the wrong schema, which is worse than nothing.
 
 The options, in order of preference:
 

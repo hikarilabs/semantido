@@ -1,13 +1,13 @@
 ---
 title: How does semantido keep agents from hallucinating?
-description: It doesn't — not alone. Here is what the semantic layer measurably fixes, what it doesn't, and what you still have to build.
+description: It doesn't - not alone. Here is what the semantic layer measurably fixes, what it doesn't, and what you still have to build.
 ---
 
 # How does semantido keep agents from hallucinating?
 
 It doesn't, not on its own, and any library that claims otherwise is selling something.
 
-What semantido does is remove a specific and dominant class of error: the model guessing at meaning it was never given. That class is large — large enough to be worth measuring — but it is not all of them.
+What semantido does is remove a specific and dominant class of error: the model guessing at meaning it was never given. That class is large - large enough to be worth measuring - but it is not all of them.
 
 ## What we measured
 
@@ -49,7 +49,7 @@ To measure the lift on **your** schema, copy [`bring_your_own_schema.py`](https:
 
 The [trade reporting example](https://github.com/hikarilabs/semantido/tree/main/examples/01_getting_started) is built around the three that recur on every real schema.
 
-Since v0.5 the example does more than annotate against them. Amount ambiguity and identifier grain are now rejected statically by the linter, because the concepts carry declared grains and `DISTINCT_FROM` edges — run `lint_demo.py` in that example to see the findings. Bridge fan-out is **not** caught: both sides of that join carry the same concept at the same grain, which is precisely the case a grain comparison cannot see. Cardinality is a separate axis and needs the column tuple that makes a row unique.
+Since v0.5 the example does more than annotate against them. Amount ambiguity and identifier grain are now rejected statically by the linter, because the concepts carry declared grains and `DISTINCT_FROM` edges - run `lint_demo.py` in that example to see the findings. Bridge fan-out is **not** caught: both sides of that join carry the same concept at the same grain, which is precisely the case a grain comparison cannot see. Cardinality is a separate axis and needs the column tuple that makes a row unique.
 
 ### Bridge fan-out
 
@@ -59,7 +59,7 @@ The annotation that fixes it:
 
 ```python
 notional_application_rules = [
-    "Do not SUM across the trade_party bridge — it fans out. "
+    "Do not SUM across the trade_party bridge - it fans out. "
     "Aggregate on trades first, then join."
 ]
 ```
@@ -80,9 +80,9 @@ Note the shape: the description carries the *fix*, not just the warning. A model
 
 ### Amount ambiguity
 
-`notional`, `notional_eur`, `mtm_value`, `collateral_value` — four columns, all plausibly "the amount". This is what `synonyms` and precise `description` exist for, and it is where much of the lift comes from.
+`notional`, `notional_eur`, `mtm_value`, `collateral_value` - four columns, all plausibly "the amount". This is what `synonyms` and precise `description` exist for, and it is where much of the lift comes from.
 
-The same problem in the time domain — four plausible date columns — is severe enough to get [its own model](../guides/modelling-time.md).
+The same problem in the time domain - four plausible date columns - is severe enough to get [its own model](../guides/modelling-time.md).
 
 ## What semantido does not fix
 

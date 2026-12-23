@@ -1,6 +1,6 @@
 ---
 title: Privacy and governance
-description: What privacy_level and sql_filters do — and, more importantly, what they don't.
+description: What privacy_level and sql_filters do - and, more importantly, what they don't.
 ---
 
 # Privacy and governance
@@ -19,7 +19,7 @@ class Customer(SemanticDeclarativeBase):
 
 Four levels: `PUBLIC`, `INTERNAL`, `RESTRICTED`, `CONFIDENTIAL`.
 
-The level travels into every export — as a suffix in Markdown (`**email** (VARCHAR, confidential)`), as a field in JSON, and as a vendor extension in Apache Ossie:
+The level travels into every export - as a suffix in Markdown (`**email** (VARCHAR, confidential)`), as a field in JSON, and as a vendor extension in Apache Ossie:
 
 ```yaml
 nonportable_extensions:
@@ -36,7 +36,7 @@ Same for `sql_filters`:
 
 ```python
 @semantic_table(
-    description="Customer orders — one row per order.",
+    description="Customer orders - one row per order.",
     sql_filters=["orders.tenant_id = :tenant_id"],
 )
 ```
@@ -71,7 +71,7 @@ context = to_markdown(layer)
 
 The same loop works before `to_ossie_yaml()`. Keys and relationships that use a removed column are left out of the Apache Ossie export with it, so the document stays valid.
 
-Now the confidential columns are not in the prompt at all. The model cannot select what it has never heard of. This is a real control, and it is one you build — semantido supplies the labels, you supply the enforcement.
+Now the confidential columns are not in the prompt at all. The model cannot select what it has never heard of. This is a real control, and it is one you build - semantido supplies the labels, you supply the enforcement.
 
 This is the strongest use of `privacy_level`, and it is why the annotation exists.
 
@@ -81,7 +81,7 @@ This is the strongest use of `privacy_level`, and it is why the annotation exist
 
 The governance property semantido does deliver is **provenance**, and it comes free from the design rather than from any annotation.
 
-Because the layer is authored in code and the export is [deterministic](../concepts/determinism.md), every semantic definition has a commit, an author, a date, and a reviewer. When the definition of `notional` changes, `git log -p` on the model file answers who, when, and — via the PR — why.
+Because the layer is authored in code and the export is [deterministic](../concepts/determinism.md), every semantic definition has a commit, an author, a date, and a reviewer. When the definition of `notional` changes, `git log -p` on the model file answers who, when, and - via the PR - why.
 
 In a regulated environment this is the difference between an explanation and a finding. "The AI decided" is not an audit response. A diff is.
 
@@ -95,5 +95,5 @@ Make it real:
 
 - `privacy_level` and `sql_filters` are **labels**, not controls.
 - Enforce in the database. Always.
-- The labels earn their keep by letting you **filter the layer before export** — that's a control you build, and it works.
+- The labels earn their keep by letting you **filter the layer before export** - that's a control you build, and it works.
 - The real governance win is provenance, and it's structural.

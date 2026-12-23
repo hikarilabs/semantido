@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: The public surface — imports, signatures, defaults.
+description: The public surface - imports, signatures, defaults.
 ---
 
 # API reference
@@ -34,7 +34,7 @@ class Base(SemanticBase, DeclarativeBase):
 
 **`classmethod sync_semantic_layer(concept_registry: ConceptRegistry | None = None) -> SemanticLayer`**
 
-Walks the registry and re-extracts every table, column, and relationship. No database connection. Deterministic. When a `concept_registry` is passed, every `concept=` / `<column>_concept` reference is validated against it — unresolved references raise `ValueError` listing all of them — and the registry is attached to the returned layer for export.
+Walks the registry and re-extracts every table, column, and relationship. No database connection. Deterministic. When a `concept_registry` is passed, every `concept=` / `<column>_concept` reference is validated against it - unresolved references raise `ValueError` listing all of them - and the registry is attached to the returned layer for export.
 
 **`classmethod get_semantic_bridge() -> SQLAlchemySemanticBridge`**
 
@@ -50,7 +50,7 @@ semantic_table(
     application_context: str | None = None,
     business_context: str | None = None,
     time_dimension: str | None = None,
-    concept: str | None = None,        # v0.4.0 — id of a registered concept
+    concept: str | None = None,        # v0.4.0 - id of a registered concept
 )
 ```
 
@@ -93,8 +93,8 @@ to_markdown_file(layer: SemanticLayer, file_path: str,
 
 | Section | Contents |
 |-----------|----------|
-| `schema` | Bare physical structure — tables, keys, column types, FK targets, relationships. |
-| `enriched` | Authored semantics layered onto the schema — descriptions, synonyms, filters, glossary. Additive over `schema`: `include=("enriched",)` alone raises. |
+| `schema` | Bare physical structure - tables, keys, column types, FK targets, relationships. |
+| `enriched` | Authored semantics layered onto the schema - descriptions, synonyms, filters, glossary. Additive over `schema`: `include=("enriched",)` alone raises. |
 | `concepts` | The concept registry sections, cross-referenced via *Realized by* / *Realizes concepts*. |
 
 `"tables"` is accepted as a back-compat alias for `("schema", "enriched")`. Unknown section names raise `ValueError` listing the valid set.
@@ -109,7 +109,7 @@ to_markdown_concepts(layer: SemanticLayer | ConceptRegistry, scope: str | None =
 
 `to_markdown_concepts` accepts a bare registry or a layer carrying one; `scope="bound"` (default) renders the closure referenced by the physical layer, `scope="all"` the entire registry.
 
-`table=True` on `to_markdown_file` emits the table-shaped variant instead of the nested-list one. The function behind it, `to_markdown_table`, is importable from `semantido.exporters.markdown_exporter` but isn't part of the top-level export surface — treat it as less stable.
+`table=True` on `to_markdown_file` emits the table-shaped variant instead of the nested-list one. The function behind it, `to_markdown_table`, is importable from `semantido.exporters.markdown_exporter` but isn't part of the top-level export surface - treat it as less stable.
 
 ### Apache Ossie
 
@@ -173,7 +173,7 @@ The deployment-side half of the meaning/deployment split: which tables and colum
 
 Anchor strings are `table.column`; both names may themselves contain dots, as in the Kafka topic `etd.positions` with the nested field `margin.initial`. Match an anchor whole rather than splitting it on a dot *(v0.7.0)*.
 
-## Lint — `semantido.lint` *(v0.5.0)*
+## Lint - `semantido.lint` *(v0.5.0)*
 
 ```python
 from semantido.lint import lint_layer, Finding, Severity
@@ -181,13 +181,13 @@ from semantido.lint import lint_layer, Finding, Severity
 lint_layer(layer, groundings: str | dict | None = None) -> list[Finding]
 ```
 
-Tier-2 static checks for the seams between claim systems — SL001–SL010, deterministic order, errors first. Passing `groundings` (a path or dict) enables SL007. Requires sqlglot (`pip install 'semantido[lint]'`).
+Tier-2 static checks for the seams between claim systems - SL001–SL010, deterministic order, errors first. Passing `groundings` (a path or dict) enables SL007. Requires sqlglot (`pip install 'semantido[lint]'`).
 
 `Finding` is a dataclass: `code`, `severity`, `location`, `message`. `Severity` is an enum: `ERROR`, `WARNING`. Errors should gate CI; warnings should not. Check semantics: [Linting the layer](../guides/lint.md).
 
 ## Data model
 
-`semantido.generators.semantic_layer` — plain dataclasses, safe to construct and mutate.
+`semantido.generators.semantic_layer` - plain dataclasses, safe to construct and mutate.
 
 ### `SemanticLayer`
 
@@ -213,8 +213,8 @@ description: str
 columns: list[Column]
 primary_key: str | None
 schema: str | None = None
-unique_keys: list[list[str]] | None = None   # v0.5.0 — extracted UniqueConstraints, PK excluded
-foreign_keys: list[ForeignKeyInfo] | None = None  # v0.6.0 — composite FKs kept as groups
+unique_keys: list[list[str]] | None = None   # v0.5.0 - extracted UniqueConstraints, PK excluded
+foreign_keys: list[ForeignKeyInfo] | None = None  # v0.6.0 - composite FKs kept as groups
 synonyms: list[str] | None = None
 sql_filters: list[str] | None = None
 application_context: str | None = None
@@ -228,8 +228,8 @@ concept: str | None = None           # v0.4.0
 ```python
 columns: list[str]        # local columns, in declaration order
 references: list[str]     # aligned "table.column" targets
-to_table: str = ""        # v0.7.0 — bare name of the target table
-to_columns: list[str]     # v0.7.0 — target columns, aligned with columns
+to_table: str = ""        # v0.7.0 - bare name of the target table
+to_columns: list[str]     # v0.7.0 - target columns, aligned with columns
 ```
 
 One per `ForeignKeyConstraint`, extracted from SQLAlchemy's
@@ -255,7 +255,7 @@ application_rules: list[str] | None = None
 is_time_dimension: bool | None = False
 time_grain: TimeGrain | None = None
 concept: str | None = None           # v0.4.0
-logical_type: str | None = None      # v0.7.0 — Apache Ossie datatype, not in to_dict()
+logical_type: str | None = None      # v0.7.0 - Apache Ossie datatype, not in to_dict()
 ```
 
 ### `Relationship`
@@ -270,9 +270,9 @@ description: str
 
 ### Enums
 
-`PrivacyLevel`, `TimeGrain`, `RelationshipType` — see the [metadata reference](semantic-metadata.md#enums).
+`PrivacyLevel`, `TimeGrain`, `RelationshipType` - see the [metadata reference](semantic-metadata.md#enums).
 
-## Concepts — `semantido.concepts` *(v0.4.0)*
+## Concepts - `semantido.concepts` *(v0.4.0)*
 
 ```python
 from semantido.concepts import (
@@ -297,7 +297,7 @@ from semantido.concepts import (
 
 ### `Concept`
 
-Fields: `id`, `label`, `definition`, `synonyms`, `mappings`, `relations`, `grain` *(v0.5.0)*, plus computed `definition_checksum` — a stable fingerprint of the definition text.
+Fields: `id`, `label`, `definition`, `synonyms`, `mappings`, `relations`, `grain` *(v0.5.0)*, plus computed `definition_checksum` - a stable fingerprint of the definition text.
 
 `grain` declares the level at which the concept identifies or measures its subject (`"issue"` / `"listing"` / `"product"` in the security-master idiom). Free-form, compared verbatim by the linter: joins between columns bound to concepts of different grain are SL008 errors. Grain is about cardinality only: two concepts may share a grain and still denote different things, which is what `distinct_from` and SL009 cover.
 
@@ -312,7 +312,7 @@ OntologySource(name: str, namespace: str, version: str,
 
 ### Mapping helpers
 
-`exact_match(source, target, because=None)` and siblings (`close_match`, `narrow_match`, `broad_match`, `related_match`) each build an `ExternalMapping` carrying its SKOS relation — an untyped mapping is unrepresentable.
+`exact_match(source, target, because=None)` and siblings (`close_match`, `narrow_match`, `broad_match`, `related_match`) each build an `ExternalMapping` carrying its SKOS relation - an untyped mapping is unrepresentable.
 
 Full behavior and worked example: [The concept registry](../guides/concept-registry.md).
 

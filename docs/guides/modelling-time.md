@@ -17,7 +17,7 @@ In capital markets that last cluster is not a naming quibble. Trade date and set
 
 ```python
 @semantic_table(
-    description="Customer orders — one row per order.",
+    description="Customer orders - one row per order.",
     time_dimension="ordered_at",
 )
 class Order(SemanticDeclarativeBase):
@@ -36,7 +36,7 @@ class Order(SemanticDeclarativeBase):
     __semantic_time_dimension__ = "ordered_at"
 ```
 
-Setting both to *different* values on the same class body raises `ValueError`. A dunder inherited from a mixin is overridable by the decorator — that's intentional, so a base class can set a default.
+Setting both to *different* values on the same class body raises `ValueError`. A dunder inherited from a mixin is overridable by the decorator - that's intentional, so a base class can set a default.
 
 ## Declare the grain
 
@@ -44,7 +44,7 @@ Setting both to *different* values on the same class body raises `ValueError`. A
     ordered_at_time_grain = TimeGrain.SECOND
 ```
 
-The grain is the **floor for `GROUP BY`** — the native resolution of the column. A `DATE` column with `TimeGrain.DAY` tells the consumer that grouping by hour is meaningless, not merely unhelpful.
+The grain is the **floor for `GROUP BY`** - the native resolution of the column. A `DATE` column with `TimeGrain.DAY` tells the consumer that grouping by hour is meaningless, not merely unhelpful.
 
 Values: `SECOND`, `MINUTE`, `HOUR`, `DAY`, `WEEK`, `MONTH`, `QUARTER`, `YEAR`. Strings work too, so model files don't need the import:
 
@@ -52,7 +52,7 @@ Values: `SECOND`, `MINUTE`, `HOUR`, `DAY`, `WEEK`, `MONTH`, `QUARTER`, `YEAR`. S
     booking_date_time_grain = "day"      # normalised to TimeGrain.DAY
 ```
 
-Invalid values rise at sync time with the valid list. Declaring a grain finer than the column type supports — `TimeGrain.SECOND` on a `Date` column — emits a warning, since a `DATE` cannot carry sub-day information.
+Invalid values rise at sync time with the valid list. Declaring a grain finer than the column type supports - `TimeGrain.SECOND` on a `Date` column - emits a warning, since a `DATE` cannot carry sub-day information.
 
 `TimeGrain` is ordered, so `TimeGrain.DAY < TimeGrain.MONTH` is `True` if you need to reason about grain in your own code.
 
@@ -81,7 +81,7 @@ class Trade(SemanticDeclarativeBase):
 
 This is the part that does work you didn't ask for.
 
-Temporal columns whose names look like audit timestamps are **automatically demoted** in an Apache Ossie export — flagged with an explicit instruction not to use them as a time axis:
+Temporal columns whose names look like audit timestamps are **automatically demoted** in an Apache Ossie export - flagged with an explicit instruction not to use them as a time axis:
 
 ```yaml
 - name: created_at
@@ -92,7 +92,7 @@ Temporal columns whose names look like audit timestamps are **automatically demo
       for business questions.
 ```
 
-The default pattern catches `created`, `updated`, `modified`, `inserted`, `deleted`, `loaded`, `ingested`, `processed`, `synced`, `etl` — with or without an `_at` / `_on` / `_ts` / `_time` / `_timestamp` / `_date` suffix, case-insensitive.
+The default pattern catches `created`, `updated`, `modified`, `inserted`, `deleted`, `loaded`, `ingested`, `processed`, `synced`, `etl` - with or without an `_at` / `_on` / `_ts` / `_time` / `_timestamp` / `_date` suffix, case-insensitive.
 
 This matters because *not saying anything* about `created_at` is not neutral. A model looking for a date column will find it and use it. Silence is a vote.
 
@@ -108,13 +108,13 @@ to_ossie_yaml(layer, model_name="commerce",
             audit_pattern=re.compile(r"$^"))          # disable demotion entirely
 ```
 
-Override it if your `created_at` genuinely *is* the business event — an append-only event log is the common case. Check the export rather than assuming; the default is a heuristic on names, and heuristics on names are sometimes wrong.
+Override it if your `created_at` genuinely *is* the business event - an append-only event log is the common case. Check the export rather than assuming; the default is a heuristic on names, and heuristics on names are sometimes wrong.
 
 !!! note "Markdown export"
     Demotion is an Apache Ossie-export behavior. The Markdown exporter renders what the layer holds. If you rely on prompt context and want the same signal, put it in the description:
 
     ```python
-    created_at_description = "Row insert time. Not a business date — use ordered_at."
+    created_at_description = "Row insert time. Not a business date - use ordered_at."
     ```
 
 ## In short

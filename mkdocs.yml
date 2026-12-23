@@ -1,6 +1,6 @@
 site_name: semantido
 site_description: >-
-  Code-native semantic layer authoring for SQLAlchemy — annotate your models
+  Code-native semantic layer authoring for SQLAlchemy - annotate your models
   where they live, export LLM-ready context wherever your stack needs it.
 site_url: https://docs.semantido.ai
 repo_url: https://github.com/hikarilabs/semantido

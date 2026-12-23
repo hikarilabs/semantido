@@ -1,4 +1,4 @@
-# 10 — Correctness benchmark: does the semantic layer buy accuracy?
+# 10 - Correctness benchmark: does the semantic layer buy accuracy?
 
 A public, re-runnable, cross-model replacement for the private `mushiki_bench`
 runs once cited in [`docs/concepts/correctness.md`](../../docs/concepts/correctness.md).
@@ -6,7 +6,7 @@ For benchmarking in general, start with
 [`09_streaming_topics`](../09_streaming_topics): it runs the generated SQL and
 compares results. This example answers a narrower question, whether raw DDL adds
 anything on top of semantic context, and holds the template for benchmarking your
-own schema. It uses a schema anyone can inspect — the EMIR/MiFIR trade-reporting model from
+own schema. It uses a schema anyone can inspect - the EMIR/MiFIR trade-reporting model from
 [`01_getting_started`](../01_getting_started) (single source of truth, no
 duplicated models).
 
@@ -21,7 +21,7 @@ ANTHROPIC_API_KEY=... OPENAI_API_KEY=... \
 ## The two findings under test
 
 1. **Semantic context improves accuracy** over a bare schema dump.
-2. **Raw DDL adds nothing on top** — appending a `CREATE TABLE` dump to a prompt
+2. **Raw DDL adds nothing on top** - appending a `CREATE TABLE` dump to a prompt
    that already carries semantic context does not help. DDL is long, uniform and
    silent about meaning, so it costs tokens without adding signal.
 
@@ -30,18 +30,18 @@ ANTHROPIC_API_KEY=... OPENAI_API_KEY=... \
 One semantic layer, three serializations, fed as the **only** schema context
 to a text-to-SQL prompt:
 
-- **`ddl`** — raw `CREATE TABLE` dump. Column names and types, nothing else.
+- **`ddl`** - raw `CREATE TABLE` dump. Column names and types, nothing else.
   The naive baseline: what you paste when you "give the model the schema".
-- **`semantic`** — semantido's Markdown export (schema + enrichment +
+- **`semantic`** - semantido's Markdown export (schema + enrichment +
   concepts) plus the application glossary. The product.
-- **`semantic_plus_ddl`** — the semantic export with the DDL appended. The
+- **`semantic_plus_ddl`** - the semantic export with the DDL appended. The
   control for finding (2): does *more* schema text help?
 
 `ddl − semantic` isolates finding (1); `semantic_plus_ddl − semantic`
 isolates finding (2).
 
 The structural comparison (`exports/structural_comparison.txt`, regenerated
-every run) shows why the gap exists at all — the DDL carries only column
+every run) shows why the gap exists at all - the DDL carries only column
 names and types; every meaning signal lives in the semantic export:
 
 ```
@@ -66,7 +66,7 @@ semantic_plus_ddl : ~4,597 tokens
 Each probe hinges on **one** signal the semantic export carries and the DDL
 does not, so the score measures meaning, not SQL style. Scoring is
 deterministic regex over the generated SQL (`requires` all match, `forbids`
-none) — see `questions.py`.
+none) - see `questions.py`.
 
 | # | Question | Trap | Semantic signal |
 |---|----------|------|-----------------|
@@ -83,7 +83,7 @@ that cannot tell right from wrong measures nothing.
 
 ## Models
 
-Cross-model by default — current Claude and current GPT:
+Cross-model by default - current Claude and current GPT:
 
 | Label | Provider | Default id | Key |
 |-------|----------|-----------|-----|
@@ -91,13 +91,13 @@ Cross-model by default — current Claude and current GPT:
 | `claude-sonnet-5.6` | Anthropic | `claude-sonnet-5-6` | `ANTHROPIC_API_KEY` |
 | `gpt` | OpenAI | `gpt-6.3-astra` *(override)* | `OPENAI_API_KEY` |
 
-The OpenAI id is a moving target — point `--openai-model` (or `OPENAI_MODEL`)
+The OpenAI id is a moving target - point `--openai-model` (or `OPENAI_MODEL`)
 at the current flagship. Run a subset with `--models claude-sonnet-5.6 gpt`.
 A provider with no key is **skipped, not failed**, so the benchmark is useful
 with one key, both, or none (structural report only).
 
 > **`.env` note.** `benchmark.py` calls `load_dotenv()`, which walks up to any
-> `.env` above this folder — including the repo root. If that file holds
+> `.env` above this folder - including the repo root. If that file holds
 > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`, a bare `python benchmark.py` will run
 > the **live** grid, not just the offline build. Use `--selftest` for a
 > guaranteed no-call pass.
@@ -122,8 +122,8 @@ A live run writes `exports/results.csv` (one row per model × condition ×
 question × trial) and prints:
 
 - **pass rate by model × condition**, and
-- the two **headline deltas** per model — `semantic − ddl` (the lift) and
-  `semantic_plus_ddl − semantic` (DDL's marginal value) — plus a
+- the two **headline deltas** per model - `semantic − ddl` (the lift) and
+  `semantic_plus_ddl − semantic` (DDL's marginal value) - plus a
   cross-model average.
 
 A call that fails or returns nothing stops the summary instead of counting as a
@@ -135,8 +135,8 @@ point of this folder is that you no longer have to take the figure on trust.
 
 ## Bring your own schema
 
-The scoring engine is schema-agnostic; only the *spec* — the layer, glossary,
-questions and rubrics — is specific to trade reporting. To measure the lift on
+The scoring engine is schema-agnostic; only the *spec* - the layer, glossary,
+questions and rubrics - is specific to trade reporting. To measure the lift on
 **your** schema, copy the template and fill four slots:
 
 ```bash
@@ -149,29 +149,29 @@ ANTHROPIC_API_KEY=... OPENAI_API_KEY=... uv run python my_benchmark.py --trials 
 
 The four slots:
 
-1. **Your models** — SQLAlchemy models annotated with semantido (or
+1. **Your models** - SQLAlchemy models annotated with semantido (or
    `from myapp.models import *`). The annotations *are* the semantic layer; a
    schema with no descriptions, filters, synonyms or sample values produces a
    `semantic` context no richer than its DDL, and there is nothing to measure.
-2. **`GLOSSARY`** — the business terms a model would otherwise guess at.
-3. **`QUESTIONS`** — probes, each hinging on one thing your schema says and a
+2. **`GLOSSARY`** - the business terms a model would otherwise guess at.
+3. **`QUESTIONS`** - probes, each hinging on one thing your schema says and a
    bare `CREATE TABLE` dump does not (`requires` all match, `forbids` none).
-4. **`SELFTEST`** — a right and a wrong SQL per question, so `--selftest`
+4. **`SELFTEST`** - a right and a wrong SQL per question, so `--selftest`
    proves the rubrics discriminate before you spend anything on API calls.
 
-`engine.py` does the rest — contexts, grid, scoring, deltas — unchanged.
+`engine.py` does the rest - contexts, grid, scoring, deltas - unchanged.
 The template ships a runnable two-table toy (orders/customers, with a
 gross-vs-net ambiguity and a default filter) so you see green before you swap
 in your own.
 
 ## Files
 
-- `engine.py` — the schema-agnostic machinery: builds the three contexts from
+- `engine.py` - the schema-agnostic machinery: builds the three contexts from
   any layer, runs the cross-model grid, scores, prints the deltas.
-- `benchmark.py` — the worked EMIR/MiFIR instance: the layer, glossary and
+- `benchmark.py` - the worked EMIR/MiFIR instance: the layer, glossary and
   self-test spec. Imports example 01's models (single source of truth).
-- `questions.py` — the six probe questions and their rubrics.
-- `bring_your_own_schema.py` — copy-and-fill template for your own schema,
+- `questions.py` - the six probe questions and their rubrics.
+- `bring_your_own_schema.py` - copy-and-fill template for your own schema,
   runnable as-is against a tiny toy schema.
-- `exports/` — generated contexts, `structural_comparison.txt`, and
+- `exports/` - generated contexts, `structural_comparison.txt`, and
   `results.csv` after a live run.

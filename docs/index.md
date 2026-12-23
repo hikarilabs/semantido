@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: semantido is code-native semantic layer authoring for SQLAlchemy — annotate your models where they live, export LLM-ready context wherever your stack needs it.
+description: semantido is code-native semantic layer authoring for SQLAlchemy - annotate your models where they live, export LLM-ready context wherever your stack needs it.
 ---
 
 # semantido
@@ -25,7 +25,7 @@ Semantic metadata is declared next to the SQLAlchemy models it describes:
 from semantido import semantic_table, SemanticDeclarativeBase
 
 @semantic_table(
-    description="Customer orders — one row per order.",
+    description="Customer orders - one row per order.",
     synonyms=["orders", "purchases"],
     business_context="total_amount is gross, including tax and shipping.",
     time_dimension="ordered_at",
@@ -40,7 +40,7 @@ class Order(SemanticDeclarativeBase):
     total_amount_synonyms = ["order value", "revenue"]
 ```
 
-One call extracts models, columns, and relationships — with join conditions and cardinality — into a semantic layer you can export anywhere:
+One call extracts models, columns, and relationships - with join conditions and cardinality - into a semantic layer you can export anywhere:
 
 ```python
 from semantido.exporters import to_json, to_markdown, to_ossie_yaml
@@ -108,7 +108,7 @@ Annotations attached to the model are reviewed in the same pull request, version
 
 ## Status
 
-`semantido` is **alpha** (`Development Status :: 3 - Alpha`). The authoring surface — `@semantic_table` and the `<column>_*` conventions — is stable in practice and used in production. Exporter output, particularly Apache Ossie, tracks a spec that is itself pre-1.0 and should be expected to move.
+`semantido` is **alpha** (`Development Status :: 3 - Alpha`). The authoring surface - `@semantic_table` and the `<column>_*` conventions - is stable in practice and used in production. Exporter output, particularly Apache Ossie, tracks a spec that is itself pre-1.0 and should be expected to move.
 
 Apache-2.0. [Source on GitHub](https://github.com/hikarilabs/semantido).
 

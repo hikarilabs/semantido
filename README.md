@@ -27,7 +27,7 @@ Table of Contents
 
 Why
 -----
-A database schema tells an LLM what your tables are called — not what
+A database schema tells an LLM what your tables are called - not what
 they *mean*. Text-to-SQL systems fail on exactly the things a schema
 doesn't say: bridge tables that fan out and double-count, amount columns
 whose sign convention lives in a code column, three different columns
@@ -35,7 +35,7 @@ that all look like "the amount".
 
 `semantido` closes that gap without introducing a separate modeling
 language or YAML repository to keep in sync. Semantic metadata is
-declared **next to the SQLAlchemy models it describes** — reviewed in
+declared **next to the SQLAlchemy models it describes** - reviewed in
 the same pull request, versioned in the same git history, refactored by
 the same tools. One `sync_semantic_layer()` call extracts models,
 columns, and relationships (with join conditions and cardinality) into a
@@ -74,7 +74,7 @@ from semantido.generators.semantic_layer import PrivacyLevel, TimeGrain
 
 
 @semantic_table(
-    description="Customer orders — one row per order.",
+    description="Customer orders - one row per order.",
     synonyms=["orders", "purchases"],
     business_context="total_amount is gross, including tax and shipping.",
     time_dimension="ordered_at",
@@ -121,7 +121,7 @@ to_ossie_yaml(layer, model_name="commerce")         # Apache Ossie interchange (
 ```
 
 Relationships, join conditions, cardinality, foreign keys, and primary
-keys are extracted automatically from the SQLAlchemy mappers — you only
+keys are extracted automatically from the SQLAlchemy mappers - you only
 author what the schema cannot express.
 
 What gets captured
@@ -142,11 +142,11 @@ What gets captured
 Exporters
 -----
 
-- **JSON** (`to_json`, `to_json_file`) — structured, machine-readable, empty
+- **JSON** (`to_json`, `to_json_file`) - structured, machine-readable, empty
   values pruned by default.
-- **Markdown** (`to_markdown`, `to_markdown_file`) — formatted for direct
+- **Markdown** (`to_markdown`, `to_markdown_file`) - formatted for direct
   inclusion in LLM prompts for text-to-SQL and agentic analytics.
-- **[Apache Ossie](https://ossie.apache.org) YAML** (`to_ossie_dict`, `to_ossie_yaml`) — the
+- **[Apache Ossie](https://ossie.apache.org) YAML** (`to_ossie_dict`, `to_ossie_yaml`) - the
   [Open Semantic Interchange](https://open-semantic-interchange.org)
   format for exchanging semantic models across the wider data stack.
   Time dimensions are curated on export: declared axes are flagged

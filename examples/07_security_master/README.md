@@ -1,4 +1,4 @@
-# 07 — Security master: grain, fan-out, and the limits of static checks
+# 07 - Security master: grain, fan-out, and the limits of static checks
 
 The worked example behind the v0.5 release article, as a computation rather
 than a claim. The twelve-row matrix is derived from the fixture, not typed out.
@@ -19,14 +19,14 @@ record. Three identifiers, three grains:
 | `figi` | `listing` | One instrument on one venue |
 | `ric` | `listing` | One instrument on one venue, with vendor quote conventions |
 
-These are not synonyms. Vodafone Group plc ordinary shares — `GB00BH4HKS39` —
+These are not synonyms. Vodafone Group plc ordinary shares - `GB00BH4HKS39` -
 is one issue, three Bloomberg listings and four Refinitiv listings.
 
 ## The result
 
 `ON b.isin = r.isin` returns twelve rows for one instrument. Three are
 meaningful like-for-like comparisons. Seven raise as breaks because they
-compare London against Xetra. Two agree by coincidence and pass silently —
+compare London against Xetra. Two agree by coincidence and pass silently -
 and if either had held a genuine discrepancy it would have cleared the check.
 
 Signal: 25%, decaying to 7% by the time vendor coverage reaches 12 × 15.
@@ -48,7 +48,7 @@ The linter fires on the join that returns nothing and stays silent on the join
 that returns twelve wrong rows.
 
 That is not a bug. A grain *mismatch* implies different value spaces, so the
-equality never matches — loud, obvious, fixed in minutes. The fan-out requires
+equality never matches - loud, obvious, fixed in minutes. The fan-out requires
 the same concept on both sides, which is precisely the case a grain comparison
 cannot see.
 

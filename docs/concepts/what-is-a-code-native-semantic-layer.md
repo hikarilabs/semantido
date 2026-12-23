@@ -9,7 +9,7 @@ A semantic layer is the difference between an agent that can *read* your schema 
 
 DDL tells an agent that a table has columns. A semantic layer tells it what a row means, which enum value maps to which state, which joins fan out, and which date column an analyst actually means when they say "last month".
 
-That distinction is not cosmetic. Text-to-SQL agents do not fail on production schemas because the model isn't smart enough. They fail because the meaning they need was never written down anywhere the agent can read — it lives in analysts' heads, in a Confluence page nobody updated, in the tribal knowledge that `status = 4` means *reversed*, not *refunded*.
+That distinction is not cosmetic. Text-to-SQL agents do not fail on production schemas because the model isn't smart enough. They fail because the meaning they need was never written down anywhere the agent can read - it lives in analysts' heads, in a Confluence page nobody updated, in the tribal knowledge that `status = 4` means *reversed*, not *refunded*.
 
 ## Why DDL is not enough
 
@@ -33,7 +33,7 @@ For an agent to answer a real question on a real schema, it needs more than one 
 | **Relational** | How does it connect? | Join conditions and cardinality, extracted |
 | **Operational** | How must it be used? | `application_rules`, `sql_filters`, `privacy_level` |
 
-The first and fourth you already have — SQLAlchemy knows them. The rest is what you are currently paying for in wrong answers.
+The first and fourth you already have - SQLAlchemy knows them. The rest is what you are currently paying for in wrong answers.
 
 ## Why code-native
 
@@ -55,12 +55,12 @@ The cost is real and worth stating plainly: this only works if SQLAlchemy is you
 
 Some semantic layer systems learn: they store confirmed question–SQL pairs and retrieve them for similar future questions. semantido does not, and this is a design position rather than a gap.
 
-A learning loop makes the layer's behaviour a function of its history. That is useful for a hosted product and disqualifying for an artifact that has to be auditable. semantido's output is a **pure function of your model files** — same models in, byte-identical document out. See [Determinism](determinism.md).
+A learning loop makes the layer's behaviour a function of its history. That is useful for a hosted product and disqualifying for an artifact that has to be auditable. semantido's output is a **pure function of your model files** - same models in, byte-identical document out. See [Determinism](determinism.md).
 
 If you want a memory layer, build it above semantido. Keep the substrate boring.
 
 ## In short
 
-- **DDL** tells an agent what exists — and on its own, actively hurts.
+- **DDL** tells an agent what exists - and on its own, actively hurts.
 - **Semantic definitions** tell an agent what the data means.
 - **A code-native semantic layer** keeps those definitions true, because they live where the schema lives and die when it dies.

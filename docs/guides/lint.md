@@ -1,7 +1,7 @@
 # Linting the layer
 
 `semantido.lint` is a static checker for the *seams* between claim systems.
-Every subsystem in a semantic layer validates itself — SQLAlchemy checks the
+Every subsystem in a semantic layer validates itself - SQLAlchemy checks the
 schema, the concept registry checks its graph, exporters check their formats.
 What nothing checks are the cross-references between them, and those rot
 silently: a `sql_filter` naming a renamed column, a join condition pointing
@@ -50,7 +50,7 @@ diffs cleanly in CI. Errors should gate the build; warnings should not.
 
 ## Grain-mismatched joins (SL008)
 
-Concepts can declare a **grain** — the level at which they identify or
+Concepts can declare a **grain** - the level at which they identify or
 measure their subject:
 
 ```python
@@ -66,13 +66,13 @@ are compared **verbatim** by the linter: any join equality between columns
 bound to concepts of different grain is an SL008 error.
 
 Note what this does and does not catch. Identifiers at different grains
-occupy different value spaces, so `isin = ric` matches nothing — the join
+occupy different value spaces, so `isin = ric` matches nothing - the join
 returns an empty set. That is loud and cheap to fix, and SL008 catches it.
 
 The expensive failure is the opposite shape: `isin = isin` across two
 listing-grain feeds, where an issue-grain identifier is a repeated non-key
-column on both sides. That fans out — twelve rows for one instrument in the
-worked example — and SL008 is silent, because both sides carry the same
+column on both sides. That fans out - twelve rows for one instrument in the
+worked example - and SL008 is silent, because both sides carry the same
 concept at the same grain. Cardinality is a separate axis from grain, and
 expressing it needs the column tuple that makes a row unique. See
 `examples/07_security_master` for both cases side by side.
@@ -80,7 +80,7 @@ expressing it needs the column tuple that makes a row unique. See
 ## Joins across a declared distinction (SL009)
 
 `DISTINCT_FROM` asserts that two concepts are not the same thing. SL006
-warns when a homonym exists without that edge; SL009 is the other half —
+warns when a homonym exists without that edge; SL009 is the other half -
 it fires when a join equates two concepts the registry says are distinct.
 
 ```python
@@ -96,14 +96,14 @@ cp_mifir = registry.concept(
     distinct_from=cp_emir)
 ```
 
-Both concepts have the **same grain** — each denotes a legal entity — so
+Both concepts have the **same grain** - each denotes a legal entity - so
 SL008 has nothing to compare and stays silent. The problem is denotation,
 not cardinality: the two regimes mean different entities by the same word,
 and a join equating them produces a query that runs, returns rows, and
 answers a question nobody asked. SL009 is grain-independent for exactly this
 reason.
 
-Where both conditions hold — different grain *and* a `DISTINCT_FROM` edge —
+Where both conditions hold - different grain *and* a `DISTINCT_FROM` edge -
 both findings are reported, since each names a separate reason the join is
 wrong.
 
@@ -131,23 +131,23 @@ reject this; SL010 catches it before export.
 similarity propagating across schemes. Two distinct concepts may legitimately
 closeMatch the same external concept, and SL010 stays silent for closeMatch,
 broadMatch, narrowMatch and relatedMatch. For a regime-specific reading of a
-shared external concept — the EMIR and MiFIR senses of "counterparty" against
-FIBO's general one — `close_match` or `broad_match` is both the correct
+shared external concept - the EMIR and MiFIR senses of "counterparty" against
+FIBO's general one - `close_match` or `broad_match` is both the correct
 modelling and the non-contradictory one.
 
 ## What the linter deliberately does not do
 
 Coherence of prose descriptions, intent-to-column matching, and definition
-quality are advisory concerns for an LLM judge — never CI gates. The linter
+quality are advisory concerns for an LLM judge - never CI gates. The linter
 checks only what is mechanically decidable.
 
 There is also one join failure the current checks *cannot* reach. SL008 and
-SL009 both require the two sides of an equality to differ — in grain or in
+SL009 both require the two sides of an equality to differ - in grain or in
 denotation. A join fans out when the same concept keys both sides but the
 tables sit at a finer grain than the key: joining two listing-level feeds on
 an issue-level ISIN yields the cross product of their venues. Both columns
 are the same concept at the same grain, so both checks correctly stay silent.
 
-Detecting that needs a **table-level** grain — "one row per (isin, venue)" —
+Detecting that needs a **table-level** grain - "one row per (isin, venue)" -
 which the layer does not currently declare. Until it does, a fan-out is
 outside the linter's reach by construction rather than by oversight.
