@@ -114,7 +114,6 @@ copyright: >-
 nav:
   - Overview: index.md
   - Why semantido?: concepts/why-semantido.md
-  - Open source & services: support.md
 
   - Get started:
       - Installation: get-started/installation.md
@@ -151,6 +150,10 @@ nav:
       - API: reference/api.md
       - Architecture: reference/architecture.md
       - Changelog: changelog.md
+
+  - Community:
+      - Support and contributing: support.md
+      - Further reading: further-reading.md
 
 hooks:
   - hooks/raw_docs.py
