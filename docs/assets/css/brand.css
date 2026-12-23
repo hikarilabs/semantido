@@ -172,8 +172,6 @@
 }
 .md-header__button.md-logo { padding: 0.2rem 0; }
 .md-header__button.md-logo img { height: 1.8rem; width: auto; }
-/* The logo is a wordmark, so the site name beside it would repeat it. */
-.md-header__topic:first-child .md-ellipsis { display: none; }
 .md-header__topic { font-weight: 600; }
 [data-md-color-scheme="slate"] .md-logo img { filter: brightness(0) invert(1); }
 .md-search__form,
@@ -203,7 +201,8 @@
   .md-nav__source { background: var(--ink-deep); }
 }
 @media screen and (min-width: 76.25em) {
-  /* The header already shows the logo. */
+  /* The header shows the logo, a wordmark, so the site name would repeat it. */
+  .md-header__topic:first-child .md-ellipsis { display: none; }
   .md-nav--primary > .md-nav__title { display: none; }
 }
 
@@ -218,7 +217,7 @@
   background: var(--brand-wash);
   border-radius: 0.2rem;
 }
-.md-typeset a > code { color: inherit; }
+.md-content .md-typeset a > code { color: inherit; text-decoration: inherit; }
 /* Material colours these for a light panel. */
 .md-typeset pre :is(.md-clipboard, .md-code__button) { color: var(--ink-muted); }
 .md-typeset pre :is(.md-clipboard, .md-code__button):hover { color: #fff; }
@@ -242,6 +241,8 @@
 .md-typeset table:not([class]) { border-color: var(--brand-line); border-radius: var(--radius); }
 .md-typeset table:not([class]) th { color: var(--brand-heading); background: var(--brand-wash); }
 
+.md-typeset td:first-child a > code { white-space: nowrap; }
+
 /* --- footer -------------------------------------------------------------- */
 
 .md-footer-meta { border-top: 1px solid var(--ink-line); }
@@ -251,6 +252,7 @@
 .md-container:has(.home-lead) {
   background: linear-gradient(to bottom, var(--brand-wash), var(--brand-surface) 32rem);
 }
+.md-container:has(.home-lead) .md-nav--secondary .md-nav__title { background: transparent; box-shadow: none; }
 .md-typeset .home-lead { font-size: 0.95rem; line-height: 1.55; color: var(--brand-muted); }
 
 /* --- keyboard focus ------------------------------------------------------ */
