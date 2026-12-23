@@ -1,7 +1,7 @@
 """Serve every docs page as raw Markdown under /raw-docs/, Wren-style.
 
 Lets an LLM (or a curious human) fetch e.g.
-  https://semantido.ai/raw-docs/concepts/correctness.md
+  https://docs.semantido.ai/raw-docs/concepts/correctness.md
 instead of parsing rendered HTML. Pairs with the 'Ask Claude about this
 page' pattern: link to the raw-docs URL in a chat prompt.
 """

@@ -97,6 +97,7 @@ extra_javascript:
   - assets/js/page-actions.js
 
 extra:
+  homepage: https://semantido.ai   # where the logo leads
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/hikarilabs/semantido
