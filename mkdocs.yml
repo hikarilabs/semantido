@@ -104,12 +104,13 @@ extra:
       link: https://github.com/hikarilabs/semantido
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/semantido/
-    - icon: fontawesome/brands/linkedin
-      link: https://www.linkedin.com/in/dragoscrintea/
+    - icon: material/post-outline
+      link: https://dragoscrintea.me/articles?utm_source=semantido.ai&utm_medium=referral&utm_content=social
+      name: Articles on dragoscrintea.me
 
 copyright: >-
-  Copyright &copy; 2026 Dragos Crintea — HikariLabs Ltd ·
-  Apache-2.0
+  Copyright &copy; 2026 Hikari Labs Ltd · Apache-2.0 ·
+  Maintained by <a href="https://hikarilabs.io/?utm_source=semantido.ai&amp;utm_medium=referral&amp;utm_content=footer">Hikari Labs</a>
 
 nav:
   - Overview: index.md
