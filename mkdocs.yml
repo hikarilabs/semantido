@@ -30,7 +30,7 @@ theme:
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
-  font: false                    # loaded in overrides/main.html
+  font: false                    # self-hosted, see assets/css/fonts.css
   icon:
     repo: fontawesome/brands/github
   features:
@@ -91,6 +91,7 @@ plugins:
             show_if_no_docstring: false  # keep it false to stay clean; flip to true if you want stubs rendered
 
 extra_css:
+  - assets/css/fonts.css
   - assets/css/brand.css
   - assets/css/page-actions.css
 
