@@ -140,6 +140,8 @@ nav:
       - dbt and warehouse-side layers: guides/dbt-and-warehouse-layers.md
       - Versioning and CI: guides/versioning-and-ci.md
 
+  - Examples: examples.md
+
   - Integrations:
       - Integrations: integrations/overview.md
 
