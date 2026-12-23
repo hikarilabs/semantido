@@ -51,7 +51,7 @@ Batching five annotations and watching the score move three points tells you not
 
 ## Prune
 
-More context is not better context. This is the counterintuitive one, and it follows directly from the [benchmark result](../concepts/correctness.md) that raw DDL had *negative* marginal value.
+More context is not better context. This is the counterintuitive one, and it follows directly from the [benchmark result](../concepts/correctness.md) that adding raw DDL to semantic context bought no accuracy, only tokens.
 
 Every token that carries no signal dilutes the ones that do. Delete:
 

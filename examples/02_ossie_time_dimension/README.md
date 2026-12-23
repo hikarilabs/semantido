@@ -16,9 +16,8 @@ sibling attributes for grain and secondary axes.
 ## Run it
 
 ```bash
-pip install semantido pyyaml
 cd examples/02_ossie_time_dimension
-python compare_ossie_strategies.py
+uv run python compare_ossie_strategies.py
 ```
 
 ## What you'll see

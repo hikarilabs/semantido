@@ -36,9 +36,8 @@ on the generated SQL (all `requires` match, no `forbids` match).
 Python harness (writes `exports/results.csv` and a summary):
 
 ```bash
-pip install semantido pyyaml
-cd examples/03_md_vs_osi_context
-ANTHROPIC_API_KEY=sk-... python experiment_md_vs_osi.py --trials 5
+cd examples/03_md_vs_ossie_context
+ANTHROPIC_API_KEY=sk-... uv run python experiment_md_vs_ossie.py --trials 5
 ```
 
 Without a key, the harness still regenerates the three context files and the

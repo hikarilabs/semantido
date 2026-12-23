@@ -20,9 +20,10 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -46,12 +47,16 @@ SYSTEM_PROMPT = (
 # OpenAI id is a moving target — override with --openai-model / OPENAI_MODEL.
 DEFAULT_OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
 MODELS = {
-    "claude-opus-5.5": ("anthropic", "claude-opus-5-5"),
-    "claude-sonnet-5.5": ("anthropic", "claude-sonnet-5-5"),
+    "claude-opus-5.6": ("anthropic", "claude-opus-5-6"),
+    "claude-sonnet-5.6": ("anthropic", "claude-sonnet-5-6"),
     "gpt": ("openai", DEFAULT_OPENAI_MODEL),
 }
 
 CONDITIONS = ("ddl", "semantic", "semantic_plus_ddl")
+
+# Current models spend output tokens on reasoning before they write any SQL. A
+# tight cap returns an empty answer that would be scored as a wrong one.
+MAX_OUTPUT_TOKENS = 16000
 
 
 @dataclass
@@ -130,10 +135,31 @@ def structural_report(contexts: dict[str, str], checks: dict | None) -> str:
 
 
 # --- model calls -----------------------------------------------------------
+def post_json(url: str, payload: dict, headers: dict) -> dict:
+    """POST with retries on rate limits, server errors and dropped connections."""
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode(),
+        headers={"content-type": "application/json", **headers},
+    )
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:
+                return json.loads(response.read())
+        except urllib.error.HTTPError as exc:
+            if attempt == 4 or (exc.code != 429 and exc.code < 500):
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 4:
+                raise
+        time.sleep(2**attempt)
+    raise AssertionError("unreachable")
+
+
 def call_anthropic(api_key: str, model: str, context: str, question: str) -> str:
     payload = {
         "model": model,
-        "max_tokens": 600,
+        "max_tokens": MAX_OUTPUT_TOKENS,
         "system": SYSTEM_PROMPT,
         "messages": [
             {
@@ -142,27 +168,18 @@ def call_anthropic(api_key: str, model: str, context: str, question: str) -> str
             }
         ],
     }
-    request = urllib.request.Request(
+    data = post_json(
         "https://api.anthropic.com/v1/messages",
-        data=json.dumps(payload).encode(),
-        headers={
-            "content-type": "application/json",
-            "x-api-key": api_key,
-            "anthropic-version": "2023-06-01",
-        },
+        payload,
+        {"x-api-key": api_key, "anthropic-version": "2023-06-01"},
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        data = json.loads(response.read())
     return "".join(b.get("text", "") for b in data.get("content", [])).strip()
 
 
 def call_openai(api_key: str, model: str, context: str, question: str) -> str:
-    # Current GPT models are reasoning models: completion tokens are spent on
-    # hidden reasoning before any SQL is emitted, so a tight cap returns empty
-    # content. Give generous headroom — the SQL itself is short.
     payload = {
         "model": model,
-        "max_completion_tokens": 3000,
+        "max_completion_tokens": MAX_OUTPUT_TOKENS,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {
@@ -171,17 +188,12 @@ def call_openai(api_key: str, model: str, context: str, question: str) -> str:
             },
         ],
     }
-    request = urllib.request.Request(
+    data = post_json(
         "https://api.openai.com/v1/chat/completions",
-        data=json.dumps(payload).encode(),
-        headers={
-            "content-type": "application/json",
-            "authorization": f"Bearer {api_key}",
-        },
+        payload,
+        {"authorization": f"Bearer {api_key}"},
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        data = json.loads(response.read())
-    return data["choices"][0]["message"]["content"].strip()
+    return (data["choices"][0]["message"]["content"] or "").strip()
 
 
 def dispatch(provider: str, model: str, context: str, question: str) -> str:
@@ -234,44 +246,51 @@ def _rate(rows, **where) -> tuple[int, int]:
 
 
 def run_eval(contexts, models, trials, questions, out_dir: Path) -> None:
-    """Grid: model x condition x question x trial. Writes CSV + summary."""
-    rows = []
-    for label, (provider, model_id) in models.items():
-        for condition in CONDITIONS:
-            for spec in questions:
-                for trial in range(trials):
-                    try:
-                        sql = dispatch(
-                            provider, model_id, contexts[condition], spec["question"]
-                        )
-                        passed = score(sql, spec)
-                    except urllib.error.HTTPError as exc:
-                        sql = f"<HTTP {exc.code}: {exc.read().decode()[:200]}>"
-                        passed = False
-                    except Exception as exc:
-                        sql = f"<error: {exc}>"
-                        passed = False
-                    rows.append(
-                        {
-                            "model": label,
-                            "condition": condition,
-                            "question_id": spec["id"],
-                            "signal": spec["signal"],
-                            "trial": trial,
-                            "passed": passed,
-                            "sql": re.sub(r"\s+", " ", sql).strip(),
-                        }
-                    )
-                    print(
-                        f"[{label:18}] {condition:18} {spec['id']:24} "
-                        f"trial {trial}: {'PASS' if passed else 'FAIL'}"
-                    )
+    """Grid: model x condition x question x trial. Writes CSV + summary.
+
+    A call that fails or returns nothing is not a wrong answer, so any such row
+    stops the summary instead of counting as a miss.
+    """
+
+    def answer(job: tuple) -> dict:
+        label, condition, spec, trial = job
+        provider, model_id = models[label]
+        try:
+            sql = dispatch(provider, model_id, contexts[condition], spec["question"])
+            outcome = ("PASS" if score(sql, spec) else "FAIL") if sql else "ERROR"
+        except urllib.error.HTTPError as exc:
+            sql, outcome = f"<HTTP {exc.code}: {exc.read().decode()[:200]}>", "ERROR"
+        except Exception as exc:
+            sql, outcome = f"<error: {exc}>", "ERROR"
+        print(f"[{label:18}] {condition:18} {spec['id']:24} trial {trial}: {outcome}")
+        return {
+            "model": label,
+            "model_id": model_id,
+            "condition": condition,
+            "question_id": spec["id"],
+            "signal": spec["signal"],
+            "trial": trial,
+            "passed": "" if outcome == "ERROR" else outcome == "PASS",
+            "sql": re.sub(r"\s+", " ", sql).strip(),
+        }
+
+    jobs = [
+        (label, condition, spec, trial)
+        for label in models
+        for condition in CONDITIONS
+        for spec in questions
+        for trial in range(trials)
+    ]
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        rows = list(pool.map(answer, jobs))
 
     with open(out_dir / "results.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
 
+    if errors := [r for r in rows if r["passed"] == ""]:
+        sys.exit(f"\n{len(errors)} calls returned no answer, e.g. {errors[0]['sql']}")
     summarize(rows, models)
 
 

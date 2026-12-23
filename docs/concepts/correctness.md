@@ -11,16 +11,37 @@ What semantido does is remove a specific and dominant class of error: the model 
 
 ## What we measured
 
-The benchmark is public and re-runnable. [`examples/10_correctness_benchmark`](https://github.com/hikarilabs/semantido/tree/main/examples/10_correctness_benchmark) takes one annotated schema — the synthetic EMIR/MiFIR model from [example 01](https://github.com/hikarilabs/semantido/tree/main/examples/01_getting_started) — and serializes it three ways as the *only* context for a text-to-SQL prompt: a bare `CREATE TABLE` dump, semantido's semantic export, and both together. Six probes each hinge on one signal the semantic export carries and DDL cannot; scoring is deterministic regex over the generated SQL. Every figure below regenerates with `python benchmark.py --trials 5`.
+Both benchmarks are public, and the answers behind every figure are committed. They were run on 23 December 2026, with five trials per question.
 
-Measured across current Claude and GPT models (Opus, Sonnet, GPT-5; five trials each):
+### The main benchmark: running the SQL
 
-- **Semantic context lifted accuracy from ~37% to 100% — +63 percentage points on average** (+53 to +70 across models). Given the semantic layer, every model answered every probe correctly; on the bare DDL each missed between half and two-thirds of them.
-- **A DDL dump added *on top of* the semantic context bought nothing** — +0pp for all three models. It did not help. (Nor can it be shown to hurt here: the semantic condition is already at ceiling, so there is no room to fall. Whether raw DDL *actively costs* accuracy needs a harder probe set that leaves the semantic condition below 100% — the mechanism below predicts it can, but this run does not demonstrate it.)
+[`examples/09_streaming_topics`](https://github.com/hikarilabs/semantido/tree/main/examples/09_streaming_topics) asks eight questions about a synthetic derivatives trade lifecycle, with the bare schema or with semantido's export as context. The generated SQL is executed and its result compared with the ground truth. One question has no single right number: it passes only if the answer names both senses of an ambiguous term.
 
-The mechanism is mundane: DDL is long, uniform, and uninformative about meaning. It pushes the ratio of signal to tokens down and hands the model more plausible-looking wrong columns to choose from. The `to_markdown` exporter emits no DDL for exactly this reason.
+| Model | Schema only | With semantic context |
+|---|---|---|
+| Claude Opus 5.6 | 34/40 | 40/40 |
+| GPT-6.3 Astra | 30/40 | 40/40 |
 
-The misses cluster precisely where theory predicts — the signals a `CREATE TABLE` statement cannot carry. On DDL alone, no model filtered the fan-out bridge to a single role, applied either default filter, or knew the `BYER`/`SLLR` direction codes. The two probes DDL did pass have self-describing column names (`valuation_amount` on `trade_valuations`), so the model reached the right column unaided.
+Every miss came from two questions: an ambiguous "counterparty", and a notional that both sides of a trade report. The schema shows neither.
+
+GPT ignored the test date in the prompt and used the real one, so its dates are moved back to the test week before scoring. As generated, it scored 20/40 and 31/40.
+
+Run `uv run python live_benchmark.py` in that folder to regrade the saved answers without an API key.
+
+### Does raw DDL help?
+
+[`examples/10_correctness_benchmark`](https://github.com/hikarilabs/semantido/tree/main/examples/10_correctness_benchmark) uses the EMIR/MiFIR model from [example 01](https://github.com/hikarilabs/semantido/tree/main/examples/01_getting_started) and compares three contexts: a bare `CREATE TABLE` dump, semantido's semantic export, and both together. Its six questions are chosen so that each depends on something the export says and DDL cannot, so the gap is wider than on a general question set. Scoring is by pattern matching on the SQL, not by running it.
+
+| Model | DDL only | Semantic | Semantic + DDL |
+|---|---|---|---|
+| Claude Opus 5.6 | 13/30 | 30/30 | 30/30 |
+| Claude Sonnet 5.6 | 11/30 | 30/30 | 30/30 |
+| GPT-6.3 Astra | 10/30 | 30/30 | 30/30 |
+
+- **Semantic context lifted accuracy from 38% to 100%**, or +62 percentage points (+57 to +67 across models).
+- **Adding a DDL dump on top changed nothing.** The semantic condition is already at its ceiling, so this run cannot show whether DDL actively hurts. It does cost tokens, which is why the `to_markdown` exporter emits none.
+
+On DDL alone, no model applied either default filter or limited the per-counterparty total to a single role. Opus and Sonnet sometimes used the right `BYER`/`SLLR` direction codes; GPT never did. The two questions every model passed have self-describing column names (`valuation_amount` on `trade_valuations`).
 
 To measure the lift on **your** schema, copy [`bring_your_own_schema.py`](https://github.com/hikarilabs/semantido/blob/main/examples/10_correctness_benchmark/bring_your_own_schema.py), annotate your models, write a handful of probes, and run it against the questions your users actually ask.
 
@@ -87,6 +108,7 @@ semantido is step zero. It is the highest-leverage single change, and it is not 
 
 ## In short
 
-- Semantic context bought +63pp on a public, re-runnable benchmark; adding raw DDL on top bought nothing.
+- With semantic context, every model answered every question in both public benchmarks. With the schema alone, they scored 75–85% on the main one and 33–43% on the one built around what DDL cannot say.
+- Adding raw DDL on top bought nothing.
 - The wins come from naming the three things schemas never say: fan-out, sign, and ambiguity.
 - Correctness is a system. semantido is one component of it, and only claims to be.

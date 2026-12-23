@@ -34,7 +34,7 @@ The specific things a schema doesn't say are remarkably consistent:
 
 Distinctions worth being precise about:
 
-- **vs. dumping DDL into the prompt:** this is the comparison people assume is close. It isn't. Raw DDL is high-volume, low-signal, and in our benchmark it had *negative* marginal value — see [Correctness](correctness.md).
+- **vs. dumping DDL into the prompt:** this is the comparison people assume is close. It isn't. Raw DDL is high-volume, low-signal, and in our benchmark adding it to semantic context bought nothing — see [Correctness](correctness.md).
 - **vs. a YAML semantic layer:** dbt and Cube define metrics in files that live apart from the schema. That works, and it works across warehouses semantido never sees. The tradeoff is drift: nothing structurally prevents the YAML from describing a column that no longer exists.
 - **vs. a semantic layer platform:** Wren, AtScale, and friends are *systems* — they run queries, serve dashboards, hold state. semantido is a library that produces a document. It does not compete with them; it can feed them.
 

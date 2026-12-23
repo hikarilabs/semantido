@@ -2,27 +2,28 @@
 
 A public, re-runnable, cross-model replacement for the private `mushiki_bench`
 runs once cited in [`docs/concepts/correctness.md`](../../docs/concepts/correctness.md).
-It reproduces that page's two claims on a schema anyone can inspect — the
-EMIR/MiFIR trade-reporting model from
+For benchmarking in general, start with
+[`09_streaming_topics`](../09_streaming_topics): it runs the generated SQL and
+compares results. This example answers a narrower question, whether raw DDL adds
+anything on top of semantic context, and holds the template for benchmarking your
+own schema. It uses a schema anyone can inspect — the EMIR/MiFIR trade-reporting model from
 [`01_getting_started`](../01_getting_started) (single source of truth, no
 duplicated models).
 
 ```bash
-pip install 'semantido>=0.5.3' python-dotenv
-python benchmark.py --selftest          # validate the rubrics offline, no key
-python benchmark.py                      # build contexts + structural report
+cd examples/10_correctness_benchmark
+uv run python benchmark.py --selftest          # validate the rubrics offline, no key
+uv run python benchmark.py                      # build contexts + structural report
 ANTHROPIC_API_KEY=... OPENAI_API_KEY=... \
-    python benchmark.py --trials 5       # run the live cross-model grid
+    uv run python benchmark.py --trials 5       # run the live cross-model grid
 ```
 
 ## The two findings under test
 
 1. **Semantic context improves accuracy** over a bare schema dump.
-2. **Raw DDL has negative marginal value** — appending a `CREATE TABLE` dump
-   to a prompt that already carries semantic context does not help, and tends
-   to hurt. DDL is long, uniform and silent about meaning: it drives the
-   signal-to-token ratio down and hands the model more plausible-looking
-   wrong columns to pick.
+2. **Raw DDL adds nothing on top** — appending a `CREATE TABLE` dump to a prompt
+   that already carries semantic context does not help. DDL is long, uniform and
+   silent about meaning, so it costs tokens without adding signal.
 
 ## Design
 
@@ -86,12 +87,12 @@ Cross-model by default — current Claude and current GPT:
 
 | Label | Provider | Default id | Key |
 |-------|----------|-----------|-----|
-| `claude-opus-5.5` | Anthropic | `claude-opus-5-5` | `ANTHROPIC_API_KEY` |
-| `claude-sonnet-5.5` | Anthropic | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| `claude-opus-5.6` | Anthropic | `claude-opus-5-6` | `ANTHROPIC_API_KEY` |
+| `claude-sonnet-5.6` | Anthropic | `claude-sonnet-5-6` | `ANTHROPIC_API_KEY` |
 | `gpt` | OpenAI | `gpt-6.3-astra` *(override)* | `OPENAI_API_KEY` |
 
 The OpenAI id is a moving target — point `--openai-model` (or `OPENAI_MODEL`)
-at the current flagship. Run a subset with `--models claude-sonnet-5.5 gpt`.
+at the current flagship. Run a subset with `--models claude-sonnet-5.6 gpt`.
 A provider with no key is **skipped, not failed**, so the benchmark is useful
 with one key, both, or none (structural report only).
 
@@ -103,6 +104,20 @@ with one key, both, or none (structural report only).
 
 ## Results
 
+Run on 2026-12-23, five trials per question. Every answer is in
+`exports/results.csv`.
+
+| Model | ddl | semantic | semantic + ddl | Lift |
+|-------|-----|----------|----------------|------|
+| Claude Opus 5.6 | 13/30 | 30/30 | 30/30 | +57 pp |
+| Claude Sonnet 5.6 | 11/30 | 30/30 | 30/30 | +63 pp |
+| GPT-6.3 Astra | 10/30 | 30/30 | 30/30 | +67 pp |
+| **All** | **34/90** | **90/90** | **90/90** | **+62 pp** |
+
+The `net_direction` rubric first rejected two correct answers that wrote
+`CASE direction WHEN ...`. The pattern was fixed and all 270 saved answers were
+rescored; only those two changed.
+
 A live run writes `exports/results.csv` (one row per model × condition ×
 question × trial) and prints:
 
@@ -110,6 +125,9 @@ question × trial) and prints:
 - the two **headline deltas** per model — `semantic − ddl` (the lift) and
   `semantic_plus_ddl − semantic` (DDL's marginal value) — plus a
   cross-model average.
+
+A call that fails or returns nothing stops the summary instead of counting as a
+wrong answer.
 
 The averaged deltas are what [`docs/concepts/correctness.md`](../../docs/concepts/correctness.md)
 cites. Re-run before quoting the number; model behaviour drifts, and the
@@ -123,10 +141,10 @@ questions and rubrics — is specific to trade reporting. To measure the lift on
 
 ```bash
 cp bring_your_own_schema.py my_benchmark.py
-python my_benchmark.py --selftest    # runs green on the shipped toy schema
+uv run python my_benchmark.py --selftest    # runs green on the shipped toy schema
 # edit the four `# >>> SLOT` blocks, then:
-python my_benchmark.py --selftest    # prove your rubrics discriminate
-ANTHROPIC_API_KEY=... OPENAI_API_KEY=... python my_benchmark.py --trials 5
+uv run python my_benchmark.py --selftest    # prove your rubrics discriminate
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... uv run python my_benchmark.py --trials 5
 ```
 
 The four slots:

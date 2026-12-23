@@ -5,8 +5,8 @@ that separates portable meaning from deployment bindings, and a static checker
 that makes both enforceable.
 
 ```bash
-pip install 'semantido[lint]>=0.5.3'
-python run_example.py
+cd examples/06_groundings_and_lint
+uv run python run_example.py
 ```
 
 No database, no connection string, no execution. Every finding is produced by

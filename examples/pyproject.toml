@@ -1,0 +1,21 @@
+# One environment for every example. From any example folder, `uv run` finds this
+# file, creates examples/.venv on first use and installs semantido from this clone.
+
+[project]
+name = "semantido-examples"
+version = "0"
+description = "Shared environment for the semantido examples"
+requires-python = ">=3.11"
+dependencies = [
+    "semantido[lint,ossie]",
+    "anthropic",
+    "duckdb",
+    "openai",
+    "python-dotenv",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+semantido = { path = "..", editable = true }

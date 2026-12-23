@@ -4,8 +4,9 @@ One fixed schema, every semantido release. What could you express, and what
 would it have caught?
 
 ```bash
-python run_timeline.py              # probes every tag
-python run_timeline.py --report-only  # re-render saved results
+cd examples/08_release_timeline
+uv run python run_timeline.py              # probes every tag
+uv run python run_timeline.py --report-only  # re-render saved results
 ```
 
 Deterministic and offline. No LLM, no API key, no database. Re-running it on

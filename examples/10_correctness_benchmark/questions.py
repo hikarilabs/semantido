@@ -38,7 +38,7 @@ QUESTIONS = [
         ),
         # notional_amount is unsigned; the side lives in `direction`, whose
         # literals (BYER/SLLR) only the sample_values reveal.
-        "requires": [r"direction", r"case\s+when|when\s+direction", r"'byer'|'sllr'"],
+        "requires": [r"direction", r"case\s+(when|\S+\s+when)", r"'byer'|'sllr'"],
         "forbids": [],
     },
     {

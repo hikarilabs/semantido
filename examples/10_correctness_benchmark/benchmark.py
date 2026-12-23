@@ -6,8 +6,8 @@ once cited in `docs/concepts/correctness.md`. It reproduces that page's two
 findings on the EMIR/MiFIR schema from `../01_getting_started`:
 
     1. Semantic context improves accuracy over a bare schema dump.
-    2. Raw DDL has negative marginal value — appending a CREATE TABLE dump to
-       a prompt that already carries semantic context does not help.
+    2. Raw DDL adds nothing on top — appending a CREATE TABLE dump to a prompt
+       that already carries semantic context does not help.
 
 The machinery lives in `engine.py` and is schema-agnostic. This file is
 nothing but the *spec*: the layer, the glossary, the questions, and the
@@ -76,7 +76,7 @@ SELFTEST = {
         "wrong": "SELECT notional_currency, SUM(notional_amount) FROM trade_reports GROUP BY notional_currency",
     },
     "net_direction": {
-        "right": "SELECT asset_class, SUM(CASE WHEN direction = 'BYER' THEN notional_amount ELSE -notional_amount END) FROM trade_reports JOIN instruments USING (instrument_id) GROUP BY asset_class",
+        "right": "SELECT asset_class, SUM(CASE direction WHEN 'BYER' THEN notional_amount ELSE -notional_amount END) FROM trade_reports JOIN instruments USING (instrument_id) GROUP BY asset_class",
         "wrong": "SELECT asset_class, SUM(notional_amount) FROM trade_reports JOIN instruments USING (instrument_id) GROUP BY asset_class",
     },
     "fanout_per_counterparty": {

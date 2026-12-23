@@ -1,9 +1,20 @@
 # Examples
 
-Each folder is self-contained and runnable. 01 is the full walkthrough and is
+All ten examples share one environment, defined in `pyproject.toml` here. With
+[uv](https://docs.astral.sh/uv/) installed, `uv run` creates it on first use and
+installs semantido from this clone:
+
+```bash
+git clone https://github.com/hikarilabs/semantido.git
+cd semantido/examples/09_streaming_topics
+uv run python live_benchmark.py
+```
+
+01 is the full walkthrough and is
 current with v0.5; 02–05 demonstrate earlier feature sets; 06–08 cover grain,
-groundings and lint in depth; 09 points the same library at Kafka topics; 10
-measures the accuracy a semantic layer buys over a bare schema dump.
+groundings and lint in depth; 09 points the same library at Kafka topics and
+is the main benchmark; 10 tests whether raw DDL adds anything and holds the
+template for benchmarking your own schema.
 
 |    | Example                   | Demonstrates                                           | Needs                   |
 |----|---------------------------|--------------------------------------------------------|-------------------------|
@@ -15,8 +26,8 @@ measures the accuracy a semantic layer buys over a bare schema dump.
 | 06 | `06_groundings_and_lint`  | Groundings, SL007, SL009, SL010                        | `semantido[lint]`       |
 | 07 | `07_security_master`      | Grain, fan-out, and the limits of static checks        | `semantido[lint]`       |
 | 08 | `08_release_timeline`     | What each release could express and enforce            | git checkout            |
-| 09 | `09_streaming_topics`     | Declarative base without a database — reflecting Kafka topics into the same semantic layer, streaming failure modes, a failure-aware benchmark | `semantido[lint,ossie]` |
-| 10 | `10_correctness_benchmark`| DDL vs. semantic context as text-to-SQL accuracy, cross-model (Claude + GPT), deterministic scoring | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` |
+| 09 | `09_streaming_topics`     | Declarative base without a database — reflecting Kafka topics into the same semantic layer, streaming failure modes, the main text-to-SQL benchmark | `semantido[lint,ossie]` |
+| 10 | `10_correctness_benchmark`| DDL vs. semantic context as text-to-SQL accuracy, cross-model (Claude + GPT), deterministic scoring, bring-your-own-schema template | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` |
 
 ## Where to start
 
@@ -25,6 +36,9 @@ measures the accuracy a semantic layer buys over a bare schema dump.
 **Evaluating whether a semantic layer is worth it** → `07_security_master`
 for the failure mode, then `08_release_timeline` for what it costs in context
 tokens (629 → 660 across the whole release history).
+
+**Measuring what it does for accuracy** → `09_streaming_topics`, then
+`10_correctness_benchmark` to run the same test on your own schema.
 
 **Setting up a CI gate** → `06_groundings_and_lint`.
 

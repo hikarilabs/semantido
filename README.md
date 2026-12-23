@@ -21,6 +21,7 @@ Table of Contents
 - [What gets captured](#what-gets-captured)
 - [Exporters](#exporters)
 - [Example: trade reporting](#example-trade-reporting)
+- [Building from source](#building-from-source)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -156,8 +157,8 @@ Exporters
 Examples
 -----
 
-[`examples/`](examples) has eight runnable walkthroughs, each self-contained.
-Start here:
+[`examples/`](examples) has ten runnable walkthroughs that share one environment.
+Run any of them from its folder with `uv run python <script>`. Start here:
 
 | | Example | Demonstrates |
 |---|---|---|
@@ -169,7 +170,8 @@ Start here:
 | 06 | [`06_groundings_and_lint`](examples/06_groundings_and_lint) | Groundings lifecycle and the checks that guard it |
 | 07 | [`07_security_master`](examples/07_security_master) | Grain, fan-out, and the limits of static checking |
 | 08 | [`08_release_timeline`](examples/08_release_timeline) | What each release could express and enforce |
-| 09 | [`09_streaming_topics`](examples/09_streaming_topics) | Declarative base without a database: reflecting Kafka topics into the same semantic layer |
+| 09 | [`09_streaming_topics`](examples/09_streaming_topics) | Declarative base without a database: reflecting Kafka topics into the same semantic layer, and the main text-to-SQL benchmark |
+| 10 | [`10_correctness_benchmark`](examples/10_correctness_benchmark) | Whether raw DDL adds anything to semantic context, and a template for your own schema |
 
 `01_getting_started` is a synthetic EMIR/MiFIR regulatory reporting subset
 that deliberately encodes four classic text-to-SQL failure modes. Three are
@@ -178,6 +180,38 @@ says which and why. Reference exports in all four formats are committed
 alongside it.
 
 Full documentation: [semantido.ai](https://semantido.ai)
+
+Building from source
+-----
+
+You need Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
+
+```console
+git clone https://github.com/hikarilabs/semantido.git
+cd semantido
+uv sync --extra dev
+```
+
+Run the checks that CI runs:
+
+```console
+uv run ruff check src tests examples
+uv run mypy src/semantido
+uv run pytest tests -q --cov=semantido
+```
+
+Build the source distribution and the wheel into `dist/`, then check them:
+
+```console
+uv build
+uvx twine check --strict dist/*
+```
+
+Build the documentation into `site/`:
+
+```console
+uvx hatch run docs:build
+```
 
 Contributing
 -----

@@ -4,8 +4,8 @@ The worked example behind the v0.5 release article, as a computation rather
 than a claim. The twelve-row matrix is derived from the fixture, not typed out.
 
 ```bash
-pip install 'semantido[lint]>=0.5.3'
-python run_example.py
+cd examples/07_security_master
+uv run python run_example.py
 ```
 
 ## The domain

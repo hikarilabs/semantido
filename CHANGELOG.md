@@ -5,6 +5,16 @@ All notable changes to semantido are documented here. The project adheres to
 the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
+## [Unreleased]
+
+### Changed
+
+- The examples share one environment, `examples/pyproject.toml`, and run with
+  `uv run`.
+- Example 10 no longer scores failed or empty model calls as wrong answers, and
+  its results are from Claude Opus 5.6, Claude Sonnet 5.6 and GPT-6.3 Astra.
+- Building the package requires `hatchling>=1.33.0`.
+
 ## [0.7.0] — 2026-12-23
 
 The Apache Ossie export moves to spec `0.3.0.dev0`. The spec still calls this

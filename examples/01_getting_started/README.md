@@ -5,9 +5,9 @@ Six tables, nine concepts, five grains, exported to four formats and gated
 on the linter.
 
 ```bash
-pip install 'semantido[lint,ossie]>=0.5.3'
-python semantic.py      # build, lint, export
-python lint_demo.py     # what the declared concepts now reject
+cd examples/01_getting_started
+uv run python semantic.py      # build, lint, export
+uv run python lint_demo.py     # what the declared concepts now reject
 ```
 
 ## The order this example is built in

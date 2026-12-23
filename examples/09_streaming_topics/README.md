@@ -13,17 +13,14 @@ no query execution. The live stack (Lenses SQL + its MCP server) is the
 production target the article describes; it is not needed to run this example.
 
 ```bash
-pip install 'semantido[lint,ossie]'
-
-python reflect.py            # Tier 3 + Tier 1 -> generated_models.py
-python reflect.py --check    # CI gate: fail if the generated models are stale
-python build_semantic.py     # sync -> lint gate -> export MD/JSON/Ossie/groundings
-python lint_demo.py          # the homonym warning + the naive-join rejection
-python scorer.py             # ground truth + each failure-mode distractor
-python benchmark.py          # score two conditions with the failure-aware validator
-
-pip install duckdb
-python live_benchmark.py     # grade the committed model answers, no API key
+cd examples/09_streaming_topics
+uv run python reflect.py            # Tier 3 + Tier 1 -> generated_models.py
+uv run python reflect.py --check    # CI gate: fail if the generated models are stale
+uv run python build_semantic.py     # sync -> lint gate -> export MD/JSON/Ossie/groundings
+uv run python lint_demo.py          # the homonym warning + the naive-join rejection
+uv run python scorer.py             # ground truth + each failure-mode distractor
+uv run python benchmark.py          # score two conditions with the failure-aware validator
+uv run python live_benchmark.py     # grade the committed model answers, no API key
 ```
 
 ## The three tiers, three owners, three rates of change
@@ -130,8 +127,7 @@ To ask the models again (180 paid calls, and it overwrites the saved answers
 unless you pass `--answers`):
 
 ```bash
-pip install anthropic openai python-dotenv
-ANTHROPIC_API_KEY=... OPENAI_API_KEY=... python live_benchmark.py --run
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... uv run python live_benchmark.py --run
 ```
 
 ## Files
