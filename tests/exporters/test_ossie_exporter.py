@@ -61,30 +61,27 @@ def layer_fixture():
 
 def _ext_data(entity):
     """Decodes the SEMANTIDO custom extension payload (spec: JSON string in `data`)."""
-    import json
 
-    ext = entity["custom_extensions"][0]
+    ext = entity["nonportable_extensions"][0]
     assert ext["vendor_name"] == "SEMANTIDO"
     assert set(ext) == {"vendor_name", "data"}, "extensions must be {vendor_name, data}"
-    return json.loads(ext["data"])
+    return ext["data"]
 
 
 def test_to_ossie_dict_structure(layer):
     doc = to_ossie_dict(layer, model_name="test_model")
-    model = doc["semantic_model"][0]
+    model = doc
 
     assert model["name"] == "test_model"
     assert {ds["name"] for ds in model["datasets"]} == {"trades", "books"}
     assert "Glossary" in model["ai_context"]["instructions"]
-    assert doc["version"] == "0.2.0.dev0"
+    assert doc["version"] == "0.3.0.dev0"
     assert _ext_data(model)["exporter"] == "semantido.exporters.ossie"
 
 
 def test_to_ossie_dict_time_dimension_policy(layer):
     doc = to_ossie_dict(layer, model_name="test_model")
-    trades = next(
-        ds for ds in doc["semantic_model"][0]["datasets"] if ds["name"] == "trades"
-    )
+    trades = next(ds for ds in doc["datasets"] if ds["name"] == "trades")
     fields = {f["name"]: f for f in trades["fields"]}
 
     # Primary time axis flagged, grain serialized as plain string
@@ -97,7 +94,7 @@ def test_to_ossie_dict_time_dimension_policy(layer):
     assert ext["is_primary_time_dimension"] is True
 
     # Audit column demoted with an explicit instruction
-    assert "dimension" not in fields["created_at"]
+    assert fields["created_at"]["dimension"] == {"is_time": False}
     assert (
         "do not use as a time axis"
         in fields["created_at"]["ai_context"]["instructions"]
@@ -109,7 +106,7 @@ def test_to_ossie_dict_time_dimension_policy(layer):
 
 def test_to_ossie_dict_relationship_dedup(layer):
     doc = to_ossie_dict(layer, model_name="test_model")
-    rels = doc["semantic_model"][0]["relationships"]
+    rels = doc["relationships"]
 
     # trades<->books is bidirectional in the ORM but exported once
     assert len(rels) == 1

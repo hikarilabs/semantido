@@ -85,6 +85,8 @@ Temporal columns whose names look like audit timestamps are **automatically demo
 
 ```yaml
 - name: created_at
+  dimension:
+    is_time: false
   ai_context:
     instructions: Operational audit timestamp — do not use as a time axis
       for business questions.

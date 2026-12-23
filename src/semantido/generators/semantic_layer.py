@@ -89,10 +89,14 @@ class ForeignKeyInfo:
         references: The target references (format: 'table.column',
             schema-qualified when present), aligned element-for-element
             with ``columns``.
+        to_table: The bare name of the target table.
+        to_columns: The target column names, aligned with ``columns``.
     """
 
     columns: list[str]
     references: list[str]
+    to_table: str = ""
+    to_columns: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -111,6 +115,7 @@ class Column:
         is_foreign_key: Boolean flag indicating if this column links to another table.
         references: The target table and column (format: 'table.column') if a foreign key.
         application_rules: Specific business logic or constraints are applied to this column.
+        logical_type: The Apache Ossie datatype, or None when no portable type fits.
     """
 
     name: str
@@ -129,6 +134,9 @@ class Column:
 
     # Concept tier (v0.4.0): id of the registered concept this column realizes
     concept: str | None = None
+
+    # Apache Ossie logical datatype (v0.7.0), None when the type is not portable
+    logical_type: str | None = None
 
 
 @dataclass

@@ -13,7 +13,7 @@ The honest inventory. `semantido` produces strings and dicts, which makes integr
 |------------------------------|-----------------------------------------------------------------------------|
 | **Markdown export**          | ✅ Stable. Prompt context.                                                   |
 | **JSON export**              | ✅ Stable. For your own code.                                                |
-| **Apache Ossie YAML export** | ⚠️ Works; tracks a pre-1.0 spec (`0.2.0.dev0`). [Guide](../guides/ossie.md) |
+| **Apache Ossie YAML export** | ⚠️ Works; tracks a pre-1.0 spec (`0.3.0.dev0`). [Guide](../guides/ossie.md) |
 
 That's the whole shipped surface. Everything below is either a separate package or something you write.
 
@@ -41,7 +41,7 @@ Where a real adapter would earn its keep — retrieval over a chunked layer, too
 
 ## BI tools and catalogs
 
-Via [Apache Ossie](../guides/ossie.md), with an issue worth taking seriously: Apache Ossie is pre-1.0 and ecosystem support is early. `semantido` puts `privacy_level`, `sample_values`, `time_grain`, and cardinality into `custom_extensions` under the `SEMANTIDO` vendor — a consumer that doesn't read extensions silently drops them.
+Via [Apache Ossie](../guides/ossie.md), with an issue worth taking seriously: Apache Ossie is pre-1.0 and ecosystem support is early. `semantido` puts `privacy_level`, `sample_values`, `time_grain`, and `sql_filters` into `nonportable_extensions` under the `SEMANTIDO` vendor — a consumer that doesn't read extensions silently drops them.
 
 **Verify against the actual consumer before you architect around it.** Export a model, import it, check what survived.
 

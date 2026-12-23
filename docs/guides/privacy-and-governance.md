@@ -22,9 +22,10 @@ Four levels: `PUBLIC`, `INTERNAL`, `RESTRICTED`, `CONFIDENTIAL`.
 The level travels into every export — as a suffix in Markdown (`**email** (VARCHAR, confidential)`), as a field in JSON, and as a vendor extension in Apache Ossie:
 
 ```yaml
-custom_extensions:
+nonportable_extensions:
 - vendor_name: SEMANTIDO
-  data: '{"privacy_level": "confidential"}'
+  data:
+    privacy_level: confidential
 ```
 
 ## What this does not do
@@ -67,6 +68,8 @@ if not user.has_pii_access:
 
 context = to_markdown(layer)
 ```
+
+The same loop works before `to_ossie_yaml()`. Keys and relationships that use a removed column are left out of the Apache Ossie export with it, so the document stays valid.
 
 Now the confidential columns are not in the prompt at all. The model cannot select what it has never heard of. This is a real control, and it is one you build — semantido supplies the labels, you supply the enforcement.
 

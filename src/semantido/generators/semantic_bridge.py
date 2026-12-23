@@ -34,9 +34,11 @@ from semantido.generators.utils.sqlalchemy_mapping import (
     build_join_condition,
     extract_column_metadata,
     extract_table_metadata,
+    map_logical_type,
     map_sqlalchemy_type,
     resolve_foreign_key,
     resolve_foreign_key_constraints,
+    unwrap_type,
 )
 
 
@@ -181,13 +183,16 @@ class SQLAlchemySemanticBridge:
                     f"must be a column in the table"
                 )
 
-            if not isinstance(mapper.columns[time_dimension].type, (Date, DateTime)):
+            time_type = unwrap_type(mapper.columns[time_dimension].type)
+            if not isinstance(time_type, (Date, DateTime)):
                 raise ValueError(
                     f"{clazz.__name__} time dimension: {time_dimension} "
                     f"must be of a Date or DateTime type"
                 )
+            # Annotations name the Python attribute; the layer holds database names.
+            time_dimension = str(mapper.columns[time_dimension].name)
 
-        primary_key = [key.name for key in mapper.primary_key] or None
+        primary_key = [str(key.name) for key in mapper.primary_key] or None
         unique_keys = SQLAlchemySemanticBridge._extract_unique_keys(mapper, primary_key)
         foreign_keys = SQLAlchemySemanticBridge._extract_foreign_keys(mapper)
 
@@ -196,7 +201,7 @@ class SQLAlchemySemanticBridge:
         for name, prop in mapper.columns.items():
             name = str(name)
             column = SQLAlchemySemanticBridge._extract_column(clazz, name, prop)
-            if name == meta["time_dimension"]:
+            if column.name == time_dimension:
                 column.is_time_dimension = True
             columns.append(column)
 
@@ -212,7 +217,7 @@ class SQLAlchemySemanticBridge:
             sql_filters=meta["sql_filters"],
             application_context=meta["application_context"],
             business_context=meta["business_context"],
-            time_dimension=meta["time_dimension"],
+            time_dimension=time_dimension,
             concept=meta["concept"],
         )
 
@@ -239,11 +244,11 @@ class SQLAlchemySemanticBridge:
 
         for constraint in getattr(table, "constraints", ()):
             if isinstance(constraint, UniqueConstraint):
-                keys.add(tuple(col.name for col in constraint.columns))
+                keys.add(tuple(str(col.name) for col in constraint.columns))
 
         for index in getattr(table, "indexes", ()):
             if getattr(index, "unique", False):
-                keys.add(tuple(col.name for col in index.columns))
+                keys.add(tuple(str(col.name) for col in index.columns))
 
         if primary_key:
             keys.discard(tuple(primary_key))
@@ -263,8 +268,8 @@ class SQLAlchemySemanticBridge:
         table = mapper.persist_selectable
         grouped = resolve_foreign_key_constraints(table)
         return [
-            ForeignKeyInfo(columns=columns, references=references)
-            for columns, references in grouped
+            ForeignKeyInfo(columns, references, to_table, to_columns)
+            for columns, references, to_table, to_columns in grouped
         ] or None
 
     @staticmethod
@@ -287,18 +292,18 @@ class SQLAlchemySemanticBridge:
         Returns:
             Column: The semantic Column object.
         """
-        meta = extract_column_metadata(clazz, column_name)
+        meta = extract_column_metadata(clazz, column_name, str(prop.name))
         data_type = map_sqlalchemy_type(prop.type)
         is_fk, references = resolve_foreign_key(prop)
 
         # value check for time grain for duration inconsistencies
         if meta["time_grain"] is not None:
             check_grain_supported_by_type(
-                clazz, column_name, meta["time_grain"], prop.type
+                clazz, column_name, meta["time_grain"], unwrap_type(prop.type)
             )
 
         return Column(
-            name=column_name,
+            name=str(prop.name),
             data_type=data_type,
             description=meta["description"],
             privacy_level=meta["privacy_level"],
@@ -310,6 +315,7 @@ class SQLAlchemySemanticBridge:
             is_time_dimension=meta["is_time_dimension"],
             time_grain=meta["time_grain"],
             concept=meta["concept"],
+            logical_type=map_logical_type(prop.type),
         )
 
     @staticmethod

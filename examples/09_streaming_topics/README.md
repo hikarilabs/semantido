@@ -21,6 +21,9 @@ python build_semantic.py     # sync -> lint gate -> export MD/JSON/Ossie/groundi
 python lint_demo.py          # the homonym warning + the naive-join rejection
 python scorer.py             # ground truth + each failure-mode distractor
 python benchmark.py          # score two conditions with the failure-aware validator
+
+pip install duckdb
+python live_benchmark.py     # grade the committed model answers, no API key
 ```
 
 ## The three tiers, three owners, three rates of change
@@ -97,6 +100,40 @@ came from a real agent over the live stack. What this example reproduces
 faithfully is the *shape*: the semantic layer flips the schema-only traps, and
 its own residual miss is Q5, the counterparty homonym.
 
+## Model-generated SQL
+
+`live_benchmark.py` grades SQL that models wrote. It still needs no Kafka: each
+query runs in an in-memory DuckDB over the `datagen.py` records, and the result
+is compared with the truth and with each distractor. The 180 answers behind this
+table, generated on 2026-12-23, are in `results/live_answers.jsonl`.
+
+| Model | schema-only | + semantic | Questions passed by majority | Q5, structure only |
+|-------|-------------|------------|------------------------------|--------------------|
+| Claude Opus 5.6 | 34/40 | 40/40 | 6/8 → 8/8 | 10/10 |
+| GPT-6.3 Astra | 30/40 | 40/40 | 6/8 → 8/8 | 10/10 |
+
+The Q5 miss did not recur on these models. "Structure only" is the semantic
+context with the prose counterparty warnings removed: the concepts, synonyms,
+grain and `DISTINCT_FROM` edges were enough for both models to name both senses.
+
+Read the numbers with these limits in mind:
+
+- They are not comparable with the article's 5/8 → 7/8. The models, prompt and SQL
+  engine all differ, and no agent queried live topics.
+- The prompt mentions `_meta.offset` and allows assumptions in SQL comments. Both
+  probably help.
+- GPT ignored the test date in the prompt and used the real one. The scorer moves
+  those dates back to the test week; as generated, GPT scored 20/40 and 31/40.
+- Q5 is graded by pattern matching on the SQL and its comments.
+
+To ask the models again (180 paid calls, and it overwrites the saved answers
+unless you pass `--answers`):
+
+```bash
+pip install anthropic openai python-dotenv
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... python live_benchmark.py --run
+```
+
 ## Files
 
 ```
@@ -111,5 +148,7 @@ datagen.py         pure-function synthetic lifecycle + truth + distractors
 questions.py       the eight benchmark questions and rubrics
 scorer.py          failure-aware validator (value scoring + static SQL diagnosis)
 benchmark.py       score two conditions; print the content effect
+live_benchmark.py  run model-generated SQL in DuckDB and grade it
+results/           the saved model answers live_benchmark.py grades
 exports/           Tier 2 — generated agent context (MD, JSON, Ossie, groundings)
 ```

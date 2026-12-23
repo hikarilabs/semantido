@@ -20,7 +20,7 @@ Usage
     python benchmark.py                      # build contexts + structural report
     ANTHROPIC_API_KEY=... OPENAI_API_KEY=... \
         python benchmark.py --trials 5       # run the live cross-model grid
-    python benchmark.py --models gpt --openai-model gpt-5   # one model, pinned id
+    python benchmark.py --models gpt --openai-model gpt-6.3-astra   # one model, pinned id
 
 A provider with no key is skipped, not failed.
 """

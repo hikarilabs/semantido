@@ -44,7 +44,7 @@ SYSTEM_PROMPT = (
 
 # label -> (provider, model_id). Claude ids are the current generation; the
 # OpenAI id is a moving target — override with --openai-model / OPENAI_MODEL.
-DEFAULT_OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-5")
+DEFAULT_OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
 MODELS = {
     "claude-opus-5.5": ("anthropic", "claude-opus-5-5"),
     "claude-sonnet-5.5": ("anthropic", "claude-sonnet-5-5"),

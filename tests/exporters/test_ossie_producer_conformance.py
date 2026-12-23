@@ -69,7 +69,7 @@ class _OrderLine(_Base):
 def osi_model():
     bridge = SQLAlchemySemanticBridge(_Base)
     layer = bridge.sync_from_models()
-    return to_ossie_dict(layer, "producer_conformance")["semantic_model"][0]
+    return to_ossie_dict(layer, "producer_conformance")
 
 
 @pytest.fixture(scope="module")

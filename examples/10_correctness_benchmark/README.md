@@ -88,7 +88,7 @@ Cross-model by default — current Claude and current GPT:
 |-------|----------|-----------|-----|
 | `claude-opus-5.5` | Anthropic | `claude-opus-5-5` | `ANTHROPIC_API_KEY` |
 | `claude-sonnet-5.5` | Anthropic | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
-| `gpt` | OpenAI | `gpt-5` *(override)* | `OPENAI_API_KEY` |
+| `gpt` | OpenAI | `gpt-6.3-astra` *(override)* | `OPENAI_API_KEY` |
 
 The OpenAI id is a moving target — point `--openai-model` (or `OPENAI_MODEL`)
 at the current flagship. Run a subset with `--models claude-sonnet-5.5 gpt`.

@@ -104,10 +104,10 @@ Machine-readable database schema for natural language queries
   - *Synonyms*: net position, position
   - *Rule*: Signed; do not take ABS() unless the question asks for gross.
   - *Rule*: Read latest-per-key first; never SUM across the compacted history.
-- **margin_initial** (DECIMAL)
+- **margin.initial** (DECIMAL)
   - Lenses path `margin.initial`. Initial margin requirement in account currency.
   - *Synonyms*: initial margin, IM
-- **margin_variation** (DECIMAL)
+- **margin.variation** (DECIMAL)
   - Lenses path `margin.variation`. Variation margin (daily settlement) in account currency.
   - *Synonyms*: variation margin, VM
 - **as_of** (TIMESTAMP)

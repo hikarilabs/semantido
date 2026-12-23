@@ -69,27 +69,28 @@ def strip_time_curation(layer):
 
 
 def strip_dimension_blocks(doc):
-    """Returns a copy of an OSSIE doc with every field's dimension block
-    removed — the OFF strategy."""
+    """Returns a copy of an OSSIE doc with no time roles — the OFF strategy.
+
+    The datatype goes too: since spec 0.3 a temporal datatype implies
+    ``is_time: true`` when the dimension block does not say otherwise."""
     stripped = copy.deepcopy(doc)
-    for model in stripped["semantic_model"]:
-        for dataset in model["datasets"]:
-            for field in dataset["fields"]:
-                field.pop("dimension", None)
+    for dataset in stripped["datasets"]:
+        for field in dataset["fields"]:
+            field.pop("dimension", None)
+            field.pop("datatype", None)
     return stripped
 
 
 def time_dimensions_in(doc):
     """Map dataset name -> list of columns flagged is_time."""
-    flagged = {}
-    for model in doc["semantic_model"]:
-        for dataset in model["datasets"]:
-            flagged[dataset["name"]] = [
-                f["name"]
-                for f in dataset["fields"]
-                if f.get("dimension", {}).get("is_time")
-            ]
-    return flagged
+    return {
+        dataset["name"]: [
+            f["name"]
+            for f in dataset["fields"]
+            if f.get("dimension", {}).get("is_time")
+        ]
+        for dataset in doc["datasets"]
+    }
 
 
 def main() -> None:
@@ -139,8 +140,8 @@ def main() -> None:
         "            to business dates.",
         "  CURATED : booking_date is marked PRIMARY with grain DAY;",
         "            value_date/settlement_date remain secondary axes;",
-        "            audit columns carry an explicit do-not-use instruction",
-        "            and no dimension block.",
+        "            audit columns carry is_time: false and an explicit",
+        "            do-not-use instruction.",
     ]
     report = "\n".join(lines)
     (OUT / "comparison_report.txt").write_text(report + "\n")
