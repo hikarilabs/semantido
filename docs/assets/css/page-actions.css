@@ -12,9 +12,9 @@
   font-size: 0.64rem;
   font-family: var(--md-text-font-family);
   color: var(--md-default-fg-color--light);
-  background: var(--md-code-bg-color);
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 0.4rem;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
   cursor: pointer;
   text-decoration: none;
   transition: color 125ms, border-color 125ms;

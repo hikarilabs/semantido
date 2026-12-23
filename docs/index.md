@@ -5,13 +5,17 @@ description: semantido is code-native semantic layer authoring for SQLAlchemy �
 
 # semantido
 
-**Code-native semantic layer authoring for SQLAlchemy.** Annotate your models where they live and generate LLM-ready schema context for text-to-SQL agents, RAG pipelines, and BI tools — as JSON, Markdown, or vendor-neutral [Apache Ossie](https://open-semantic-interchange.org) YAML.
-
-A database schema tells an LLM what your tables are called — not what they *mean*. `semantido` closes that gap without introducing a separate modeling language or a YAML repository to keep in sync.
+<p class="home-lead" markdown>**Code-native semantic layer authoring for SQLAlchemy.** A database schema tells an LLM what your tables are called, not what they mean. semantido puts the meaning next to your SQLAlchemy models and exports it as context for text-to-SQL agents, RAG pipelines and BI tools.</p>
 
 ```console
 pip install semantido
 ```
+
+[Quickstart](get-started/quickstart.md){ .md-button .md-button--primary }
+[Examples](examples.md){ .md-button }
+[GitHub](https://github.com/hikarilabs/semantido){ .md-button }
+
+To see an agent answer the same question with and without it, watch the demo on [semantido.ai](https://semantido.ai).
 
 ## The shape of it
 
@@ -48,21 +52,70 @@ to_json(layer)                              # structured, machine-readable
 to_ossie_yaml(layer, model_name="commerce")   # vendor-neutral interchange
 ```
 
+## What you get
+
+<div class="grid cards" markdown>
+
+-   **Meaning next to the model**
+
+    Descriptions, synonyms, business rules and privacy levels live on your models and are reviewed in the same pull request.
+
+    [Annotating your models](guides/annotating-models.md)
+
+-   **Deterministic exports**
+
+    Markdown for prompts, JSON for your own code, Apache Ossie YAML for BI tools and catalogs. The same models always give byte-identical output.
+
+    [Why is the output deterministic?](concepts/determinism.md)
+
+-   **A concept registry**
+
+    Concepts declare a grain and `DISTINCT_FROM` edges, so the linter rejects a join between a UTI and a transaction reference.
+
+    [The concept registry](guides/concept-registry.md)
+
+-   **A linter that can fail the build**
+
+    Ten static checks, SL001 to SL010: broken filters, unresolvable joins, grain mismatches, stale definitions.
+
+    [Linting the layer](guides/lint.md)
+
+-   **Streaming topics**
+
+    Kafka topic schemas reflected into the same semantic layer as your tables, with no database behind them.
+
+    [Streaming topics example](https://github.com/hikarilabs/semantido/tree/main/examples/09_streaming_topics)
+
+-   **Apache Ossie in both directions**
+
+    Export to Ossie YAML, and convert back with the semantido converter in apache/ossie-converters.
+
+    [Apache Ossie guide](guides/ossie.md)
+
+</div>
+
+## Measure it on your schema
+
+In two public text-to-SQL benchmarks, every model answered every question once it had the semantic context. With the schema alone, they got 75 to 85% right on the main one, and 33 to 43% on the one built around what DDL cannot say.
+
+Rerun them, then point `bring_your_own_schema.py` at your own models. [How the benchmarks work, and their limits](concepts/correctness.md).
+
 ## Why this and not a YAML repo
 
 Because a YAML file describing a schema is a *copy* of the truth, and copies drift. There is no compiler and no code review that catches the moment a semantic definition stops describing the table it claims to describe.
 
 Annotations attached to the model are reviewed in the same pull request, versioned in the same git history, and refactored by the same tools. Delete the column, and its description goes with it.
 
-## Where to go next
-
-- **[Installation](get-started/installation.md)** and **[Quickstart](get-started/quickstart.md)** — running in five minutes
-- **[What is a code-native semantic layer?](concepts/what-is-a-code-native-semantic-layer.md)** — the idea underneath
-- **[Why semantido (and how it compares)](concepts/why-semantido.md)** — the honest version, including when to skip it
-- **[Semantic metadata reference](reference/semantic-metadata.md)** — every attribute you can author
-
 ## Status
 
 `semantido` is **alpha** (`Development Status :: 3 - Alpha`). The authoring surface — `@semantic_table` and the `<column>_*` conventions — is stable in practice and used in production. Exporter output, particularly Apache Ossie, tracks a spec that is itself pre-1.0 and should be expected to move.
 
 Apache-2.0. [Source on GitHub](https://github.com/hikarilabs/semantido).
+
+## Further reading
+
+- [What is a semantic layer after all?](https://dragoscrintea.me/articles/02-what-is-a-semantic-layer-after-all?utm_source=semantido.ai&utm_medium=referral&utm_content=home)
+- [The semantic layer landscape: what you need to know before choosing one](https://dragoscrintea.me/articles/03-semantic-layer-landscape-what-you-need-to-know?utm_source=semantido.ai&utm_medium=referral&utm_content=home)
+- [The semantic layer can now fail your build](https://dragoscrintea.me/articles/06-the-semantic-layer-can-now-fail-your-build?utm_source=semantido.ai&utm_medium=referral&utm_content=home)
+
+[All articles](further-reading.md)

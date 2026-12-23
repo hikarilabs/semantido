@@ -179,7 +179,7 @@ now rejected statically by the linter; the fourth is not, and the example
 says which and why. Reference exports in all four formats are committed
 alongside it.
 
-Full documentation: [semantido.ai](https://semantido.ai)
+Full documentation: [docs.semantido.ai](https://docs.semantido.ai)
 
 Building from source
 -----

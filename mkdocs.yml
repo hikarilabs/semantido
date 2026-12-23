@@ -11,26 +11,26 @@ theme:
   name: material
   custom_dir: overrides
   language: en
+  logo: assets/img/semantido-logo.png
+  favicon: assets/img/favicon.svg
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: black
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     # Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
-  font:
-    text: Inter
-    code: JetBrains Mono
+  font: false                    # loaded in overrides/main.html
   icon:
     repo: fontawesome/brands/github
   features:
@@ -63,7 +63,8 @@ markdown_extensions:
       line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
-  - pymdownx.snippets
+  - pymdownx.snippets:
+      check_paths: true
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.emoji:
@@ -90,28 +91,32 @@ plugins:
             show_if_no_docstring: false  # keep it false to stay clean; flip to true if you want stubs rendered
 
 extra_css:
+  - assets/css/brand.css
   - assets/css/page-actions.css
 
 extra_javascript:
   - assets/js/page-actions.js
+  - assets/js/track.js   # needs navigation.instant off: one pageview per page load
 
 extra:
+  homepage: https://semantido.ai   # where the logo leads
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/hikarilabs/semantido
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/semantido/
-    - icon: fontawesome/brands/linkedin
-      link: https://www.linkedin.com/in/dragoscrintea/
+    - icon: material/post-outline
+      link: https://dragoscrintea.me/articles?utm_source=semantido.ai&utm_medium=referral&utm_content=social
+      name: Articles on dragoscrintea.me
 
 copyright: >-
-  Copyright &copy; 2026 Dragos Crintea — HikariLabs Ltd ·
-  Apache-2.0
+  Copyright &copy; 2026 Hikari Labs Ltd · Apache-2.0 ·
+  Maintained by <a href="https://hikarilabs.io/?utm_source=semantido.ai&amp;utm_medium=referral&amp;utm_content=footer">Hikari Labs</a> ·
+  <a href="https://hikarilabs.io/privacy?utm_source=semantido.ai&amp;utm_medium=referral&amp;utm_content=footer">Privacy</a>
 
 nav:
   - Overview: index.md
   - Why semantido?: concepts/why-semantido.md
-  - Open source & services: support.md
 
   - Get started:
       - Installation: get-started/installation.md
@@ -138,6 +143,8 @@ nav:
       - dbt and warehouse-side layers: guides/dbt-and-warehouse-layers.md
       - Versioning and CI: guides/versioning-and-ci.md
 
+  - Examples: examples.md
+
   - Integrations:
       - Integrations: integrations/overview.md
 
@@ -145,6 +152,11 @@ nav:
       - Semantic metadata: reference/semantic-metadata.md
       - API: reference/api.md
       - Architecture: reference/architecture.md
+      - Changelog: changelog.md
+
+  - Community:
+      - Support and contributing: support.md
+      - Further reading: further-reading.md
 
 hooks:
   - hooks/raw_docs.py
