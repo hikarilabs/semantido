@@ -132,12 +132,21 @@ to_ossie_yaml(
 
 `to_ossie_yaml` requires PyYAML (`pip install 'semantido[ossie]'`) and raises a clear `ImportError` without it. `to_ossie_dict` doesn't. Returns the YAML text whether `path` is given.
 
+Both produce one model at the root of the document: `version`, `name`, `datasets`, `relationships` *(v0.7.0)*.
+
+```python
+from semantido.exporters.ossie_exporter import ossie_identifier
+
+ossie_identifier(name: str) -> str        # v0.7.0
+```
+
+Writes a database column name as an Ossie SQL identifier: `lei_code` stays bare, `PARTY_ID` and `order` are double-quoted.
+
 Constants in `semantido.exporters.ossie_exporter`:
 
 |                             |                                                                                                                                                                                      |
 |-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `APACHE_OSSIE_SPEC_VERSION` | `"0.2.0.dev0"`                                                                                                                                                                       |
-| `DEFAULT_DIALECT`           | `"ANSI_SQL"`                                                                                                                                                                         |
+| `APACHE_OSSIE_SPEC_VERSION` | `"0.3.0.dev0"`                                                                                                                                                                       |
 | `VENDOR`                    | `"SEMANTIDO"`                                                                                                                                                                        |
 | `DEFAULT_AUDIT_PATTERN`     | `created`/`updated`/`modified`/`inserted`/`deleted`/`loaded`/`ingested`/`processed`/`synced`/`etl`, optional `_at`/`_on`/`_ts`/`_time`/`_timestamp`/`_date` suffix, case-insensitive |
 
@@ -162,7 +171,7 @@ load_groundings(source: str | dict) -> dict
 
 The deployment-side half of the meaning/deployment split: which tables and columns realize each concept in *this* schema, stamped with each concept's `definition_checksum` at recording time. `load_groundings` accepts a path or an already-parsed dict and validates the document shape (`format: semantido/groundings`). Consumed by `semantido.lint` for SL007 staleness checks in both directions. See [the groundings guide](../guides/groundings.md).
 
-Anchor strings are `table.column`; table names may themselves contain dots (Kafka topic names like `etd.executions`) — the final segment is the column *(v0.5.1)*.
+Anchor strings are `table.column`; both names may themselves contain dots, as in the Kafka topic `etd.positions` with the nested field `margin.initial`. Match an anchor whole rather than splitting it on a dot *(v0.7.0)*.
 
 ## Lint — `semantido.lint` *(v0.5.0)*
 
@@ -219,6 +228,8 @@ concept: str | None = None           # v0.4.0
 ```python
 columns: list[str]        # local columns, in declaration order
 references: list[str]     # aligned "table.column" targets
+to_table: str = ""        # v0.7.0 — bare name of the target table
+to_columns: list[str]     # v0.7.0 — target columns, aligned with columns
 ```
 
 One per `ForeignKeyConstraint`, extracted from SQLAlchemy's
@@ -226,12 +237,13 @@ One per `ForeignKeyConstraint`, extracted from SQLAlchemy's
 `ForeignKeyInfo` with several aligned `columns`/`references`, so it is
 distinguishable from several independent single-column FKs that happen to
 target the same table. The per-column `Column.is_foreign_key` / `references`
-fields are unchanged, so existing consumers keep working.
+fields are unchanged, so existing consumers keep working. `to_table` and
+`to_columns` are not part of `SemanticLayer.to_dict()`.
 
 ### `Column`
 
 ```python
-name: str
+name: str                            # the database column name
 data_type: str
 description: str
 privacy_level: PrivacyLevel
@@ -243,6 +255,7 @@ application_rules: list[str] | None = None
 is_time_dimension: bool | None = False
 time_grain: TimeGrain | None = None
 concept: str | None = None           # v0.4.0
+logical_type: str | None = None      # v0.7.0 — Apache Ossie datatype, not in to_dict()
 ```
 
 ### `Relationship`
@@ -305,6 +318,6 @@ Full behavior and worked example: [The concept registry](../guides/concept-regis
 
 ## Requirements
 
-Current release: **0.5.2**. Python ≥ 3.11 · SQLAlchemy ≥ 2.0 · typing-extensions ≥ 4.5
+Current release: **0.7.0**. Python ≥ 3.11 · SQLAlchemy ≥ 2.1.10 · typing-extensions ≥ 4.5
 
 Extras: `ossie` (PyYAML), `lint` (sqlglot), `dev`, `publish`.

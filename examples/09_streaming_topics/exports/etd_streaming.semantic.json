@@ -230,7 +230,7 @@
                     "concept": "net_position"
                 },
                 {
-                    "name": "margin_initial",
+                    "name": "margin.initial",
                     "data_type": "DECIMAL",
                     "description": "Lenses path `margin.initial`. Initial margin requirement in account currency.",
                     "synonyms": [
@@ -240,7 +240,7 @@
                     "is_foreign_key": false
                 },
                 {
-                    "name": "margin_variation",
+                    "name": "margin.variation",
                     "data_type": "DECIMAL",
                     "description": "Lenses path `margin.variation`. Variation margin (daily settlement) in account currency.",
                     "synonyms": [

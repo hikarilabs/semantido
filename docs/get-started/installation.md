@@ -84,7 +84,7 @@ If that prints a Markdown document, you are done.
 semantido is classified **alpha**. In practice:
 
 - The **authoring surface** — `@semantic_table` and the `<column>_*` conventions — is what production code depends on and is not expected to break without a deprecation path.
-- The **exporter output** is less settled. The Apache Ossie exporter tracks a spec that is itself pre-1.0 (`0.2.0.dev0`); its output will move as the spec does.
+- The **exporter output** is less settled. The Apache Ossie exporter tracks a spec that is itself pre-1.0 (`0.3.0.dev0`); its output will move as the spec does.
 
 If you snapshot-test exports (and you should — see [Versioning and CI](../guides/versioning-and-ci.md)), pin the semantido version.
 

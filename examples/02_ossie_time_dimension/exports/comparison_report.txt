@@ -22,5 +22,5 @@ column on transaction_info.
             to business dates.
   CURATED : booking_date is marked PRIMARY with grain DAY;
             value_date/settlement_date remain secondary axes;
-            audit columns carry an explicit do-not-use instruction
-            and no dimension block.
+            audit columns carry is_time: false and an explicit
+            do-not-use instruction.

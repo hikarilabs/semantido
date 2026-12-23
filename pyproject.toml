@@ -22,7 +22,7 @@ classifiers = [
 ]
 license-files = ["LICEN[CS]E*"]
 dependencies = [
-    "sqlalchemy>=2.1",
+    "sqlalchemy>=2.1.10",
     "typing-extensions>=4.5"
 ]
 
@@ -66,7 +66,13 @@ exclude = [
     "/.github",
     "/docs",
     "/tests",
-    "/examples"
+    "/examples",
+    "/work",
+    "/hooks",
+    "/overrides",
+    "/mkdocs.yml",
+    "/.pylintrc",
+    "/uv.lock",
 ]
 
 [tool.hatch.build.targets.wheel]

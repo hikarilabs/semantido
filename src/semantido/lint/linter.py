@@ -451,6 +451,13 @@ def _check_groundings(schema, registry, groundings) -> list[Finding]:
 
     findings = []
     document = load_groundings(groundings)
+    # Compared whole, never split: table and column names may both contain dots
+    # (Kafka topic "etd.positions" with the nested field "margin.initial").
+    known_anchors = {
+        f"{table_name}.{column_name}"
+        for table_name, columns in schema.items()
+        for column_name in columns
+    }
     for concept_id, entry in document.get("groundings", {}).items():
         for table_name in entry.get("tables", []) or []:
             if table_name not in schema:
@@ -463,13 +470,7 @@ def _check_groundings(schema, registry, groundings) -> list[Finding]:
                     )
                 )
         for anchor in entry.get("columns", []) or []:
-            # partition: table names may themselves contain dots
-            # (e.g., Kafka topic names like "etd.executions" modeled as
-            # tables); only the final segment is the column.
-            table_name, _, column_name = anchor.rpartition(".")
-            if table_name not in schema or column_name not in schema.get(
-                table_name, {}
-            ):
+            if anchor not in known_anchors:
                 findings.append(
                     Finding(
                         "SL007",

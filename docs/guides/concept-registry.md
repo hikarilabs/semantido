@@ -189,7 +189,7 @@ they carried the same meaning.
 
 The `## Disambiguation` section is `find_homonyms()` surfaced: every label or synonym claimed by more than one concept, with the instruction an agent needs. You can also call `reg.find_homonyms()` yourself — it returns `dict[str, list[str]]`, surface form to concept ids — for CI checks or your own rendering.
 
-In the **Apache Ossie export**, the same closure rides in the model-level `custom_extensions` under the `SEMANTIDO` vendor, including relations and per-concept `definition_checksum`s. The **JSON export** carries it as a top-level `concepts` key. And independent of any schema, the registry serializes to a sidecar document:
+In the **Apache Ossie export**, the same closure rides in the model-level `nonportable_extensions` under the `SEMANTIDO` vendor, including relations and per-concept `definition_checksum`s. The **JSON export** carries it as a top-level `concepts` key. And independent of any schema, the registry serializes to a sidecar document:
 
 ```python
 reg.to_yaml("concepts.yaml")

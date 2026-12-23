@@ -14,7 +14,7 @@
 
 """Exports a SemanticLayer to the Open Semantic Interchange (Apache Ossie) format.
 
-Apache Ossie (https://open-semantic-interchange.org, core spec v0.2.x) is a
+Apache Ossie (https://ossie.apache.org, core spec 0.3.0.dev0) is a
 vendor-neutral YAML interchange format for semantic models, backed by
 Snowflake, Databricks, dbt Labs, Salesforce, and 50+ other organizations.
 This module lets semantido act as an Apache Ossie model converter: semantics are
@@ -26,20 +26,20 @@ Mapping summary::
     SemanticLayer - Apache Ossie
     -------------            ---
     Table                    dataset (source = schema.table)
-    Column                   field (ANSI_SQL expression)
-    Relationship             (deduplicated, direction-agnostic)
+    Column                   field (portable `sql` expression, `datatype`)
+    foreign key              relationship (from = the table holding the key)
     application_context      dataset ai_context.instructions
     business_context         dataset ai_context.instructions
     synonyms                 ai_context.synonyms
     time_dimension           field dimension.is_time + PRIMARY marker
-    PrivacyLevel             SEMANTIDO custom_extensions (no Apache Ossie core field)
-    sample_values            SEMANTIDO custom_extensions
-    sql_filters              SEMANTIDO custom_extensions
+    PrivacyLevel             SEMANTIDO nonportable_extensions (no core field)
+    sample_values            SEMANTIDO nonportable_extensions
+    sql_filters              SEMANTIDO nonportable_extensions
     application_rules        field ai_context.instructions
     application_glossary     model ai_context.instructions
-    Table.concept            dataset SEMANTIDO custom_extensions
-    Column.concept           field SEMANTIDO custom_extensions
-    ConceptRegistry          model SEMANTIDO custom_extensions (subset)
+    Table.concept            dataset SEMANTIDO nonportable_extensions
+    Column.concept           field SEMANTIDO nonportable_extensions
+    ConceptRegistry          model SEMANTIDO nonportable_extensions (subset)
 
 Time-dimension policy
 
@@ -50,9 +50,10 @@ Time-dimension policy
 * Columns with ``is_time_dimension=True`` are flagged as secondary axes.
 * Remaining temporal columns (DATE/TIMESTAMP) are flagged unless their
   name matches the audit-column pattern (created_at, updated_at, ...),
-  in which case the dimension block is suppressed and an explicit
-  "do not use as a time axis" instruction is emitted instead. This keeps
-  the export's signal-to-noise high for agentic consumers.
+  in which case they carry ``dimension.is_time: false`` (a temporal
+  ``datatype`` defaults to true) and an explicit "do not use as a time
+  axis" instruction. This keeps the export's signal-to-noise high for
+  agentic consumers.
 
 Usage:
 
@@ -67,12 +68,14 @@ PyYAML is an optional dependency (``pip install semantido[ossie]``);
 
 import json
 import re
+from collections import Counter
 from typing import Any
+
+from sqlalchemy.engine.default import DefaultDialect
 
 from semantido.generators.semantic_layer import (
     Column,
     PrivacyLevel,
-    Relationship,
     RelationshipType,
     SemanticLayer,
     Table,
@@ -80,9 +83,45 @@ from semantido.generators.semantic_layer import (
 
 # Must match the `const` in an Apache ossie-schema.json exactly; the schema pins the
 # full version string including pre-release tags.
-APACHE_OSSIE_SPEC_VERSION = "0.2.0.dev0"
-DEFAULT_DIALECT = "ANSI_SQL"
+APACHE_OSSIE_SPEC_VERSION = "0.3.0.dev0"
 VENDOR = "SEMANTIDO"
+
+_PREPARER = DefaultDialect().identifier_preparer
+
+#: Words SQLAlchemy leaves bare that an Ossie expression cannot read bare.
+_EXTRA_RESERVED = frozenset(
+    {
+        "by",
+        "cache",
+        "copy",
+        "delete",
+        "describe",
+        "extract",
+        "glob",
+        "insert",
+        "kill",
+        "lateral",
+        "merge",
+        "partitioned_by",
+        "pivot",
+        "pragma",
+        "qualify",
+        "regexp",
+        "returning",
+        "revoke",
+        "rlike",
+        "straight_join",
+        "tablesample",
+        "truncate",
+        "try_cast",
+        "uncache",
+        "unpivot",
+        "update",
+        "use",
+        "with",
+        "xor",
+    }
+)
 
 #: SemanticLayer normalized types considered temporal.
 TEMPORAL_TYPES = frozenset({"DATE", "TIMESTAMP"})
@@ -96,17 +135,29 @@ DEFAULT_AUDIT_PATTERN = re.compile(
 )
 
 
-def _vendor_extension(payload: dict[str, Any]) -> dict[str, str]:
-    """Wraps semantido metadata as a spec-conformant custom extension.
+def _vendor_extension(payload: dict[str, Any]) -> dict[str, Any]:
+    """Wraps semantido metadata as a non-portable extension.
 
-    The Apache Ossie schema requires custom extensions to be exactly
-    ``{vendor_name: str, data: str}`` where ``data`` is a serialized JSON
-    string; flattened keys fail schema validation.
+    ``data`` is an object of JSON values. The JSON round trip turns dates and
+    decimals (sample values, mostly) into strings, which the schema requires.
     """
     return {
         "vendor_name": VENDOR,
-        "data": json.dumps(payload, sort_keys=True, default=str),
+        "data": json.loads(
+            json.dumps(payload, sort_keys=True, default=str, allow_nan=False)
+        ),
     }
+
+
+def ossie_identifier(name: str) -> str:
+    """Writes a database column name as an Ossie SQL identifier.
+
+    Follows SQLAlchemy's rule: a lower-case regular name stays bare and matches
+    in any case; anything else is double-quoted and matches exactly.
+    """
+    if name.lower() in _EXTRA_RESERVED:
+        return _PREPARER.quote_identifier(name)
+    return _PREPARER.quote(name)
 
 
 def to_ossie_dict(
@@ -120,7 +171,7 @@ def to_ossie_dict(
 
     Args:
         semantic_layer: The synchronized layer, e.g., from `sync_semantic_layer()`.
-        model_name: The Apache Ossie `semantic_model` name.
+        model_name: The Apache Ossie model name.
         description: Optional model-level description.
         instructions: Optional model-level `ai_context` instructions.
         audit_pattern: Regex deciding which temporal columns are demoted to
@@ -129,7 +180,10 @@ def to_ossie_dict(
     Returns:
         dict: The Apache Ossie document, ready for YAML/JSON serialization.
     """
-    model: dict[str, Any] = {"name": model_name}
+    model: dict[str, Any] = {
+        "version": APACHE_OSSIE_SPEC_VERSION,
+        "name": model_name,
+    }
     if description:
         model["description"] = description
 
@@ -161,18 +215,18 @@ def to_ossie_dict(
         model_ext["concept_registry"] = semantic_layer.concept_registry.subset(
             referenced
         ).to_dict()
-    model["custom_extensions"] = [_vendor_extension(model_ext)]
+    model["nonportable_extensions"] = [_vendor_extension(model_ext)]
 
     model["datasets"] = [
         _table_to_dataset(table, audit_pattern)
         for table in semantic_layer.tables.values()
     ]
 
-    relationships = _relationships_to_ossie(semantic_layer.relationships)
+    relationships = _relationships_to_ossie(semantic_layer)
     if relationships:
         model["relationships"] = relationships
 
-    return {"version": APACHE_OSSIE_SPEC_VERSION, "semantic_model": [model]}
+    return model
 
 
 def to_ossie_yaml(
@@ -187,7 +241,7 @@ def to_ossie_yaml(
 
     Args:
         semantic_layer: The synchronized layer.
-        model_name: The Apache Ossie `semantic_model` name.
+        model_name: The Apache Ossie model name.
         path: Optional filesystem path to also write the YAML to.
         **kwargs: Forwarded to `to_ossie_dict`.
 
@@ -218,13 +272,17 @@ def _table_to_dataset(table: Table, audit_pattern: re.Pattern) -> dict:
         "name": table.name,
         "source": f"{table.schema}.{table.name}" if table.schema else table.name,
     }
-    if table.primary_key:
+    # Keys name fields. A caller may have filtered a column out of the layer (the
+    # privacy guide shows how), and a key on it is then dropped as a whole.
+    declared = {column.name for column in table.columns}
+    unique_keys = [list(k) for k in table.unique_keys or [] if declared.issuperset(k)]
+    if table.primary_key and declared.issuperset(table.primary_key):
         dataset["primary_key"] = list(table.primary_key)
-    if table.unique_keys:
+    if unique_keys:
         # Apache Ossie Foundation section 6.4 infers relationship cardinality from
         # declared keys; omitting a unique key degrades every relationship
         # targeting those columns to worst-case N:N.
-        dataset["unique_keys"] = [list(key) for key in table.unique_keys]
+        dataset["unique_keys"] = unique_keys
     if table.description:
         dataset["description"] = table.description
 
@@ -245,7 +303,7 @@ def _table_to_dataset(table: Table, audit_pattern: re.Pattern) -> dict:
     if table.concept:
         dataset_ext["concept"] = table.concept
     if dataset_ext:
-        dataset["custom_extensions"] = [_vendor_extension(dataset_ext)]
+        dataset["nonportable_extensions"] = [_vendor_extension(dataset_ext)]
 
     dataset["fields"] = [
         _column_to_field(column, table, audit_pattern) for column in table.columns
@@ -256,10 +314,10 @@ def _table_to_dataset(table: Table, audit_pattern: re.Pattern) -> dict:
 def _column_to_field(column: Column, table: Table, audit_pattern: re.Pattern) -> dict:
     field: dict[str, Any] = {
         "name": column.name,
-        "expression": {
-            "dialects": [{"dialect": DEFAULT_DIALECT, "expression": column.name}]
-        },
+        "expression": {"sql": ossie_identifier(column.name)},
     }
+    if column.logical_type:
+        field["datatype"] = column.logical_type
     if column.description:
         field["description"] = column.description
 
@@ -269,6 +327,8 @@ def _column_to_field(column: Column, table: Table, audit_pattern: re.Pattern) ->
     is_time = is_primary or column.is_time_dimension or (is_temporal and not is_audit)
 
     ai_bits = _build_time_field(field, column, is_primary, is_time, is_audit)
+    if "dimension" not in field and _is_attribute(column, table):
+        field["dimension"] = {"is_time": False}
     if column.application_rules:
         ai_bits.extend(column.application_rules)
 
@@ -282,9 +342,21 @@ def _column_to_field(column: Column, table: Table, audit_pattern: re.Pattern) ->
 
     extension = _build_field_extension(column, is_primary)
     if extension:
-        field["custom_extensions"] = [_vendor_extension(extension)]
+        field["nonportable_extensions"] = [_vendor_extension(extension)]
 
     return field
+
+
+def _is_attribute(column: Column, table: Table) -> bool:
+    """True for a column to group by: a key, or anything that is not a number.
+
+    Consumers read a field without a ``dimension`` block as a measure input.
+    """
+    return (
+        column.logical_type not in ("Integer", "Decimal", "Float")
+        or column.is_foreign_key
+        or column.name in (table.primary_key or [])
+    )
 
 
 def _build_time_field(
@@ -303,6 +375,8 @@ def _build_time_field(
             if column.time_grain:
                 ai_bits.append(f"Native grain: {column.time_grain.value}.")
     elif is_audit:
+        # A temporal datatype defaults to is_time: true, so the opt-out is explicit.
+        field["dimension"] = {"is_time": False}
         ai_bits.append(
             "Operational audit timestamp — do not use as a time axis for "
             "business questions."
@@ -329,57 +403,74 @@ def _build_field_extension(column: Column, is_primary: bool) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Relationships                                                               #
 # --------------------------------------------------------------------------- #
-def _relationships_to_ossie(relationships: list[Relationship]) -> list[dict]:
-    """Converts relationships, deduplicating the two ORM directions.
+def _relationships_to_ossie(layer: SemanticLayer) -> list[dict]:
+    """Builds one relationship per foreign key, from the side that holds it.
 
-    SQLAlchemy emits both sides of a bidirectional relationship (ONE_TO_MANY
-    and MANY_TO_ONE). Apache Ossie relationships are join definitions, so only one is
-    exported per join condition.
+    Foreign keys carry the direction and keep composite keys whole, and they
+    include keys no ``relationship()`` attribute mentions. A ``relationship()``
+    supplies the description, and is exported itself only when it joins on
+    columns no foreign key covers. ``cardinality`` stays unset: a foreign key is
+    many-to-one, which is the default, and some consumers refuse other values.
+    Many-to-many links travel as the foreign keys of a mapped association table.
     """
-    seen: set[frozenset] = set()
-    result = []
-    for rel in relationships:
-        pairs = _parse_join_condition(rel.join_condition)
-        key = frozenset(frozenset(pair) for pair in pairs)
-        if key in seen:
+    # Keyed on the set of column pairs: a relationship() may list a composite key
+    # in another order than its constraint, and that is still the same join.
+    edges: dict[tuple[str, str, frozenset], dict[str, Any]] = {}
+
+    def edge(source: str, target: str, pairs: list[tuple[str, str]]) -> dict[str, Any]:
+        return edges.setdefault((source, target, frozenset(pairs)), {"pairs": pairs})
+
+    for table in layer.tables.values():
+        for foreign_key in table.foreign_keys or []:
+            pairs = list(zip(foreign_key.columns, foreign_key.to_columns))
+            edge(table.name, foreign_key.to_table, pairs)
+
+    for rel in layer.relationships:
+        if rel.relationship_type is RelationshipType.MANY_TO_MANY:
             continue
-        seen.add(key)
+        source, target = rel.from_table, rel.to_table
+        forward = [
+            (_column_of(left, source, layer), _column_of(right, target, layer))
+            for left, right in _parse_join_condition(rel.join_condition)
+        ]
+        backward = [(far, near) for near, far in forward]
+        if (target, source, frozenset(backward)) in edges:
+            edge(target, source, backward).setdefault("inverse", rel.description)
+        elif (source, target, frozenset(forward)) in edges or (
+            rel.relationship_type is not RelationshipType.ONE_TO_MANY
+        ):
+            edge(source, target, forward)["description"] = rel.description
+        else:
+            edge(target, source, backward)["inverse"] = rel.description
 
-        # Apache Ossie section 4.4 requires `from` = many/FK side, `to` = one/PK-UK
-        # side. SQLAlchemy declares each relationship on the class that owns
-        # the attribute, so a parent-declared one-to-many arrives inverted;
-        # normalize it here (many-to-one from the FK side is the same edge).
-        # This also makes deduplication independent of ORM iteration order.
-        from_table, to_table = rel.from_table, rel.to_table
-        relationship_type = rel.relationship_type
-        if relationship_type is RelationshipType.ONE_TO_MANY:
-            from_table, to_table = to_table, from_table
-            relationship_type = RelationshipType.MANY_TO_ONE
+    declared = {name: {c.name for c in t.columns} for name, t in layer.tables.items()}
+    kept = [
+        (source, target, text)
+        for (source, target, _), text in edges.items()
+        if declared.get(source, set()).issuperset(near for near, _ in text["pairs"])
+        and declared.get(target, set()).issuperset(far for _, far in text["pairs"])
+    ]
+    pair_counts = Counter((source, target) for source, target, _ in kept)
 
-        from_columns, to_columns = [], []
-        for left, right in pairs:
-            if _table_of(left) == from_table:
-                from_columns.append(_column_of(left))
-                to_columns.append(_column_of(right))
-            else:
-                from_columns.append(_column_of(right))
-                to_columns.append(_column_of(left))
-
+    result = []
+    for from_table, to_table, text in kept:
+        columns = [near for near, _ in text["pairs"]]
+        targets = [far for _, far in text["pairs"]]
+        name = f"{from_table}_to_{to_table}"
+        if pair_counts[(from_table, to_table)] > 1:
+            name = f"{name}_{'_'.join(columns)}"
         entry: dict[str, Any] = {
-            "name": f"{from_table}_to_{to_table}",
+            "name": name,
             "from": from_table,
             "to": to_table,
-            "from_columns": from_columns,
-            "to_columns": to_columns,
+            "from_columns": columns,
+            "to_columns": targets,
         }
-        if rel.description:
-            # The schema has no `description` on relationships; ai_context
-            # is the conformant home for join semantics prose.
-            entry["ai_context"] = {"instructions": rel.description}
-        if relationship_type:
-            entry["custom_extensions"] = [
-                _vendor_extension({"relationship_type": relationship_type.value})
-            ]
+        description = text.get("description") or text.get("inverse")
+        if description:
+            # Relationships have no description field; ai_context is the home
+            # for join semantics prose.
+            entry["ai_context"] = {"instructions": description}
         result.append(entry)
     return result
 
@@ -393,12 +484,8 @@ def _parse_join_condition(join_condition: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def _table_of(qualified: str) -> str:
-    """'schema.table.column' or 'table.column' -> 'table'."""
-    parts = qualified.split(".")
-    return parts[-2] if len(parts) >= 2 else qualified
-
-
-def _column_of(qualified: str) -> str:
-    """'schema.table.column' -> 'column'."""
-    return qualified.split(".")[-1]
+def _column_of(qualified: str, table_name: str, layer: SemanticLayer) -> str:
+    """'schema.table.column' -> 'column', where any of the three may hold dots."""
+    table = layer.tables.get(table_name)
+    schema = f"{table.schema}." if table and table.schema else ""
+    return qualified.removeprefix(f"{schema}{table_name}.")

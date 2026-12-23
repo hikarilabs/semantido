@@ -1,6 +1,6 @@
 STRUCTURAL COMPARISON — signal presence per context
 ============================================================
-signal                                           md          osi    md_schema
+signal                                           md        ossie    md_schema
 data types (INTEGER/DATE/...)                     Y            -            Y
 primary time axis (structured)                    -            Y            -
 time grain                                        -            Y            -
@@ -10,8 +10,8 @@ privacy levels                                    Y            Y            -
 sample values                                     Y            Y            -
 glossary                                          Y            Y            -
 join conditions                                   Y            Y            Y
-cardinality                                       Y            Y            Y
+cardinality                                       Y            -            Y
 
 md          :  3764 chars (~941 tokens)
-osi         :  6975 chars (~1743 tokens)
+ossie       :  6417 chars (~1604 tokens)
 md_schema   :  1263 chars (~315 tokens)

@@ -20,8 +20,6 @@ form, legally distinct definitions — bound to two distinct concepts that
 declare DISTINCT_FROM.
 """
 
-import json
-
 import pytest
 from sqlalchemy import Column as SAColumn
 from sqlalchemy import Date, Integer, String
@@ -97,6 +95,8 @@ def _build_models():
         counterparty = SAColumn(String)
         counterparty_concept = "counterparty_mifir"
 
+    # The registry holds its classes weakly: keep them alive with the base.
+    Base.models = (EmirTradeState, MifirTransaction)
     return Base
 
 
@@ -184,16 +184,16 @@ class TestSync:
 class TestOsiExport:
     @staticmethod
     def _ext(entity):
-        ext = entity["custom_extensions"][0]
+        ext = entity["nonportable_extensions"][0]
         assert ext["vendor_name"] == "SEMANTIDO"
         assert set(ext) == {"vendor_name", "data"}
-        return json.loads(ext["data"])
+        return ext["data"]
 
     def test_concepts_travel_in_extensions(self):
         base = _build_models()
         layer = base.sync_semantic_layer(concept_registry=_registry())
         doc = to_ossie_dict(layer, model_name="regreport")
-        model = doc["semantic_model"][0]
+        model = doc
 
         # model-level: subset registry with only referenced concepts + sources
         model_ext = self._ext(model)
@@ -218,6 +218,6 @@ class TestOsiExport:
         base = _build_models()
         layer = base.sync_semantic_layer()
         doc = to_ossie_dict(layer, model_name="regreport")
-        model_ext = self._ext(doc["semantic_model"][0])
+        model_ext = self._ext(doc)
         assert "concept_registry" not in model_ext
         assert model_ext["exporter"] == "semantido.exporters.ossie"

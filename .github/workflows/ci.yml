@@ -55,3 +55,27 @@ jobs:
         run: uv run mypy src/semantido
       - name: Pytest
         run: uv run pytest tests -q --cov=semantido
+
+  ossie-contract:
+    # Exports two fixtures and runs them through the pinned Ossie validator and
+    # the Cube, Databricks and Snowflake converters, then runs the merged
+    # semantido converter's own tests on this version. Bump the ref on purpose.
+    name: Ossie contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: apache/ossie-converters
+          ref: fb84844e4a24c2db009b94573c3584e628661fc1
+          path: build/ossie-converters
+          submodules: true
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install with dev extra
+        run: |
+          uv venv --clear
+          uv pip install -e ".[dev]"
+      - name: Check the export against its consumers
+        run: bash tests/contract/check.sh build/ossie-converters

@@ -5,6 +5,7 @@
 .venv
 
 # python build files
+build
 dist
 
 # mkdocs local files
@@ -22,3 +23,5 @@ __pycache__/
 
 */**/.DS_Store
 
+# Working directory
+work

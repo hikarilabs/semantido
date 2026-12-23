@@ -5,6 +5,57 @@ All notable changes to semantido are documented here. The project adheres to
 the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
+## [0.7.0] — Unreleased
+
+The Apache Ossie export moves to spec `0.3.0.dev0`. The spec still calls this
+version a draft and advises against production use, and consumers accept
+exactly one version string.
+
+### Breaking
+
+- **The Ossie model sits at the root of the document.** `to_ossie_dict()` and
+  `to_ossie_yaml()` no longer wrap it in `semantic_model: [...]`.
+- **Field expressions are portable `sql`, not `ANSI_SQL`.** The Ossie guide
+  shows how to add `ANSI_SQL` entries for a consumer that reads nothing else.
+- **`custom_extensions` is now `nonportable_extensions`**, and `data` is an
+  object instead of a JSON string. Relationship cardinality is no longer
+  written.
+- **Relationships come from foreign keys**, not `relationship()` attributes.
+  Keys with no `relationship()` are now exported, two keys to one table get
+  different names, and many-to-many relationships are skipped. Some names
+  change: `customers_to_orders` is now `orders_to_customers`.
+- **`Column.name` is the database column name.** It was the Python attribute
+  name. For renamed columns this changes the Markdown, JSON, Ossie and
+  groundings output, and lets SL008 and SL009 fire. Regenerate stored
+  groundings if you rename columns in your models.
+- **Removed:** `to_osi_dict`, `to_osi_yaml` (deprecated in 0.6.0) and
+  `ossie_exporter.DEFAULT_DIALECT`.
+
+### Added
+
+- `datatype` on every Ossie field whose type has a portable equivalent, and
+  `Column.logical_type`, which holds it.
+- `dimension: {is_time: false}` on audit timestamps, keys and other
+  non-numeric columns.
+- `ossie_identifier()`, which quotes a column name only when Ossie needs it.
+- `ForeignKeyInfo.to_table` and `ForeignKeyInfo.to_columns`.
+- An `ossie-contract` CI job that runs exports through the Ossie validator and
+  the Cube, Databricks, Snowflake and semantido converters at a pinned commit.
+
+### Fixed
+
+- `to_ossie_yaml()` crashed on a primary key declared with an explicit name.
+- Timestamp types that wrap `DateTime` in a `TypeDecorator`, such as
+  `databricks.sqlalchemy.TIMESTAMP`, are recognised as time columns.
+- Removing a column from the layer before exporting also removes the keys and
+  relationships that use it, so the Ossie document stays valid.
+
+### Maintenance
+
+- SQLAlchemy 2.1.10 or later is required.
+- The source distribution no longer includes docs tooling, lint configuration,
+  `uv.lock` or the local `work` directory.
+
 ## [0.6.1] — 2026-12-09
 
 Documentation and maintenance only. No change to the public API, exporter

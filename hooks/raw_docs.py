@@ -1,4 +1,4 @@
-"""Serve every docs page as raw markdown under /raw-docs/, Wren-style.
+"""Serve every docs page as raw Markdown under /raw-docs/, Wren-style.
 
 Lets an LLM (or a curious human) fetch e.g.
   https://semantido.ai/raw-docs/concepts/correctness.md

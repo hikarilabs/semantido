@@ -1297,7 +1297,7 @@ requires-dist = [
     { name = "pyyaml", marker = "extra == 'ossie'", specifier = "==6.0.4" },
     { name = "ruff", marker = "extra == 'all'", specifier = "==0.17.6" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.17.6" },
-    { name = "sqlalchemy", specifier = ">=2.1" },
+    { name = "sqlalchemy", specifier = ">=2.1.10" },
     { name = "sqlglot", marker = "extra == 'all'", specifier = "==30.39.0" },
     { name = "sqlglot", marker = "extra == 'dev'", specifier = "==30.39.0" },
     { name = "sqlglot", marker = "extra == 'lint'", specifier = "==30.39.0" },

@@ -26,7 +26,7 @@ This is worth stating plainly because the pattern in this category is the opposi
 **Alpha** (`Development Status :: 3 - Alpha`). Concretely:
 
 - The **authoring surface** — `@semantic_table`, the `<column>_*` conventions — is used in production and won't break without a deprecation path.
-- **Exporter output** is less settled. The Apache Ossie exporter targets a spec that is itself pre-1.0 (`0.2.0.dev0`) and will move as the spec does.
+- **Exporter output** is less settled. The Apache Ossie exporter targets a spec that is itself pre-1.0 (`0.3.0.dev0`) and will move as the spec does.
 - **Pin the version** if you snapshot-test exports. See [Versioning and CI](guides/versioning-and-ci.md#snapshot-the-export).
 
 ## Contributing

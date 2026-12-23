@@ -336,6 +336,34 @@ class TestLint:
         sl007 = [f for f in findings if f.code == "SL007"]
         assert sl007 and "feed.figi" in sl007[0].message
 
+    def test_sl007_dotted_table_and_column_names(self):
+        class Base(SemanticBase, DeclarativeBase):
+            pass
+
+        registry = ConceptRegistry(namespace="etd")
+        registry.concept("initial_margin", "Collateral posted up front.")
+
+        @semantic_table(description="Positions topic.")
+        class _Positions(Base):
+            __tablename__ = "etd.positions"
+            position_key = Column(String, primary_key=True)
+            margin_initial = Column("margin.initial", Numeric)
+            margin_initial_concept = "initial_margin"
+
+        layer = Base.sync_semantic_layer(concept_registry=registry)
+        groundings = to_groundings_dict(layer)
+        assert groundings["groundings"]["initial_margin"]["columns"] == [
+            "etd.positions.margin.initial"
+        ]
+        assert "SL007" not in codes(lint_layer(layer, groundings=groundings))
+
+        # a dropped dotted column is still reported
+        table = layer.tables["etd.positions"]
+        table.columns = [c for c in table.columns if c.name != "margin.initial"]
+        findings = lint_layer(layer, groundings=groundings)
+        sl007 = [f for f in findings if f.code == "SL007"]
+        assert sl007 and "etd.positions.margin.initial" in sl007[0].message
+
     def test_sl007_checksum_drift(self, tmp_path):
         registry, layer = build_domain()
         path = tmp_path / "groundings.yaml"
