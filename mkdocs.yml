@@ -96,6 +96,7 @@ extra_css:
 
 extra_javascript:
   - assets/js/page-actions.js
+  - assets/js/track.js   # needs navigation.instant off: one pageview per page load
 
 extra:
   homepage: https://semantido.ai   # where the logo leads
@@ -110,7 +111,8 @@ extra:
 
 copyright: >-
   Copyright &copy; 2026 Hikari Labs Ltd · Apache-2.0 ·
-  Maintained by <a href="https://hikarilabs.io/?utm_source=semantido.ai&amp;utm_medium=referral&amp;utm_content=footer">Hikari Labs</a>
+  Maintained by <a href="https://hikarilabs.io/?utm_source=semantido.ai&amp;utm_medium=referral&amp;utm_content=footer">Hikari Labs</a> ·
+  <a href="https://hikarilabs.io/privacy?utm_source=semantido.ai&amp;utm_medium=referral&amp;utm_content=footer">Privacy</a>
 
 nav:
   - Overview: index.md
