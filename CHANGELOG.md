@@ -5,7 +5,7 @@ All notable changes to semantido are documented here. The project adheres to
 the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
-## [0.7.0] — Unreleased
+## [0.7.0] — 2026-12-23
 
 The Apache Ossie export moves to spec `0.3.0.dev0`. The spec still calls this
 version a draft and advises against production use, and consumers accept
