@@ -1,9 +1,9 @@
 ---
-title: Open source, support, and services
-description: semantido is Apache-2.0, all of it. There is no paid tier. Here's what that means and where commercial help fits.
+title: Support and contributing
+description: semantido is Apache-2.0, all of it. There is no paid tier. Here is what that means, how to get support, and how to contribute.
 ---
 
-# Open source, support, and services
+# Support and contributing
 
 ## There is no commercial tier
 
@@ -34,24 +34,17 @@ This is worth stating plainly because the pattern in this category is the opposi
 Contributions are welcomed and encouraged — see [CONTRIBUTING.md](https://github.com/hikarilabs/semantido/blob/main/CONTRIBUTING.md).
 
 ```console
-pip install 'semantido[dev]'
+git clone https://github.com/hikarilabs/semantido.git
+cd semantido
+uv sync --extra dev
 ```
 
 The dev extra pins the CI toolchain exactly (pytest, mypy, pylint, ruff), so a green run locally means a green run in CI.
 
 The highest-value contributions are usually **not** features. They're annotation patterns from schemas that break the current model — a fan-out shape the docs don't cover, a time-dimension case the audit demoter gets wrong, an SQLAlchemy construct the bridge mishandles. The library is small on purpose; keeping it small is a feature.
 
-## Where commercial help fits
+## Commercial help
 
-semantido is built and maintained by [Hikari Labs](https://hikarilabs.co), a consultancy working on semantic layers and agentic analytics in regulated industries — banking and capital markets in particular.
+semantido is built and maintained by Hikari Labs, a consultancy working on semantic layers and agentic analytics in regulated industries, banking and capital markets in particular. The library is free and stays free. Hikari Labs sells the work around it: readiness audits, accuracy sprints and agent-ready tool layers. [See the engagements on hikarilabs.io](https://hikarilabs.io/?utm_source=semantido.ai&utm_medium=referral&utm_content=support).
 
-The library is free and stays free. What Hikari Labs sells is the part the library doesn't do:
-
-- **Semantic Layer Readiness Audit** — whether your schema and pipeline are in a state where any of this will work
-- **Accuracy Remediation Sprint** — when text-to-SQL is in production and wrong
-- **Agent-Ready Tool Layer** — building the system around the context: eval, validation, retrieval, governance
-- **Vendor & Architecture Advisory** — Cube, AtScale, dbt, Wren, Snowflake, Databricks, and where code-native authoring does and doesn't fit
-
-The relationship is the ordinary one: the library exists because the consulting work needed it, and it's open because a semantic layer nobody can inspect is a semantic layer nobody should trust.
-
-You never need to talk to anyone to use semantido. If the accuracy problem is expensive, and you'd rather not solve it twice, that's what the other thing is for.
+You never need to talk to anyone to use semantido.
