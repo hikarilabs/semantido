@@ -96,36 +96,23 @@
   --md-typeset-table-color: var(--ink-line);
 }
 
-/* --- type ---------------------------------------------------------------- */
+/* --- type ----------------------------------------------------------------
+   Quieter than the sister sites' headlines: those use a widened Archivo, which
+   looks stretched over a long page of text. */
 
-.md-typeset h1,
-.md-typeset h2,
-.md-typeset h3,
-.md-typeset h4 {
+.md-typeset { letter-spacing: 0.005em; }
+.md-typeset :is(pre, code) { letter-spacing: 0; }
+.md-typeset :is(h1, h2, h3, h4) {
   color: var(--brand-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.md-typeset h1 {
-  font-size: 2rem;
-  font-weight: 640;
-  line-height: 1.1;
-  letter-spacing: -0.026em;
-  font-variation-settings: "wdth" 108;
-}
-.md-typeset h2 {
-  font-size: 1.4rem;
-  font-weight: 620;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-variation-settings: "wdth" 110;
-}
-.md-typeset h3 {
-  font-size: 1rem;
-  font-weight: 620;
-  letter-spacing: -0.008em;
-  font-variation-settings: "wdth" 104;
-}
-.md-typeset h4 { font-weight: 620; }
+.md-typeset h1 { margin-bottom: 1.2rem; font-size: 1.6rem; }
+.md-typeset h2 { font-size: 1.2rem; }
+.md-typeset h3 { font-size: 0.95rem; letter-spacing: 0; }
+.md-typeset h4 { letter-spacing: 0; }
 
 /* --- links and buttons --------------------------------------------------- */
 
@@ -186,7 +173,7 @@
 
 /* --- navigation ---------------------------------------------------------- */
 
-.md-nav__item--section > .md-nav__link { color: var(--brand-heading); font-weight: 620; }
+.md-nav__item--section > .md-nav__link { color: var(--brand-heading); font-weight: 600; }
 .md-nav__link { color: var(--brand-muted); }
 .md-nav__link--active { font-weight: 600; }
 
