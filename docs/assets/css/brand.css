@@ -1,0 +1,259 @@
+/* The look shared with semantido.ai, hikarilabs.io and dragoscrintea.me.
+   The tokens are copied from those sites: change them there first. */
+:root {
+  --ink: #233d4d;
+  --ink-deep: #182b37;
+  --ink-line: #3d5a6c;
+  --ink-muted: #c3d0d6;
+  --lumen: #fe7f2d;
+  --lumen-wash: #fcca46;
+  --mist: #edf1e3;
+  --rule: #d6ddcb;
+  --slate: #4b5d66;
+  --pass-on-ink: #a1c181;
+  --code-fg: #dde5e9;
+  --radius: 0.375rem;
+
+  --md-text-font: "Archivo";
+  --md-code-font: "IBM Plex Mono";
+}
+
+/* --- colour schemes ------------------------------------------------------ */
+
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  /* Code panels are ink in both schemes, as on the sister sites. */
+  --md-code-bg-color: var(--ink-deep);
+  --md-code-fg-color: var(--code-fg);
+  --md-code-hl-color: var(--lumen);
+  --md-code-hl-color--light: rgb(254 127 45 / 16%);
+  --md-code-hl-keyword-color: var(--pass-on-ink);
+  --md-code-hl-string-color: var(--lumen-wash);
+  --md-code-hl-number-color: #ff9850;
+  --md-code-hl-special-color: #ff9850;
+  --md-code-hl-constant-color: #ff9850;
+  --md-code-hl-function-color: var(--code-fg);
+  --md-code-hl-name-color: var(--code-fg);
+  --md-code-hl-variable-color: var(--code-fg);
+  --md-code-hl-operator-color: var(--pass-on-ink);
+  --md-code-hl-punctuation-color: var(--ink-muted);
+  --md-code-hl-comment-color: #9fb1ba;
+  --md-code-hl-generic-color: var(--ink-muted);
+
+  --md-footer-bg-color: var(--ink);
+  --md-footer-bg-color--dark: var(--ink);
+  --md-footer-fg-color: #fff;
+  --md-footer-fg-color--light: var(--ink-muted);
+  --md-footer-fg-color--lighter: var(--ink-muted);
+}
+
+[data-md-color-scheme="default"] {
+  --brand-surface: #fff;
+  --brand-wash: var(--mist);
+  --brand-line: var(--rule);
+  --brand-heading: var(--ink-deep);
+  --brand-muted: var(--slate);
+  --brand-button-bg: var(--ink);
+  --brand-button-fg: #fff;
+
+  --md-primary-fg-color: var(--ink);
+  --md-primary-fg-color--light: var(--ink-line);
+  --md-primary-fg-color--dark: var(--ink-deep);
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: var(--ink-muted);
+  --md-accent-fg-color: var(--ink);
+  --md-accent-fg-color--transparent: rgb(35 61 77 / 8%);
+  --md-accent-bg-color: #fff;
+  --md-default-fg-color: var(--ink-deep);
+  --md-default-fg-color--light: var(--slate);
+  --md-typeset-color: var(--ink-deep);
+  --md-typeset-a-color: var(--ink);
+  --md-typeset-table-color: var(--rule);
+}
+
+[data-md-color-scheme="slate"] {
+  --brand-surface: #13232d;
+  --brand-wash: #1d3340;
+  --brand-line: var(--ink-line);
+  --brand-heading: #fff;
+  --brand-muted: var(--ink-muted);
+  --brand-button-bg: #fff;
+  --brand-button-fg: var(--ink-deep);
+
+  --md-default-bg-color: #13232d;
+  --md-default-fg-color: var(--code-fg);
+  --md-default-fg-color--light: var(--ink-muted);
+  --md-primary-fg-color: var(--ink);
+  --md-primary-fg-color--light: var(--ink-line);
+  --md-primary-fg-color--dark: var(--ink-deep);
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: var(--ink-muted);
+  --md-accent-fg-color: #ff9850;
+  --md-accent-fg-color--transparent: rgb(255 152 80 / 12%);
+  --md-accent-bg-color: var(--ink-deep);
+  --md-typeset-color: var(--code-fg);
+  --md-typeset-a-color: #fff;
+  --md-typeset-table-color: var(--ink-line);
+}
+
+/* --- type ---------------------------------------------------------------- */
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  color: var(--brand-heading);
+  text-wrap: balance;
+}
+.md-typeset h1 {
+  font-size: 2rem;
+  font-weight: 640;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
+  font-variation-settings: "wdth" 108;
+}
+.md-typeset h2 {
+  font-size: 1.4rem;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 110;
+}
+.md-typeset h3 {
+  font-size: 1rem;
+  font-weight: 620;
+  letter-spacing: -0.008em;
+  font-variation-settings: "wdth" 104;
+}
+.md-typeset h4 { font-weight: 620; }
+
+/* --- links and buttons --------------------------------------------------- */
+
+.md-content .md-typeset a:not(.md-button, .headerlink, .page-actions__btn, .md-content__button) {
+  text-decoration: underline;
+  text-decoration-color: var(--brand-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.md-content .md-typeset a:not(.md-button, .headerlink, .page-actions__btn, .md-content__button):hover {
+  text-decoration-color: currentcolor;
+}
+.md-typeset .md-button {
+  margin: 0 0.3rem 0.4rem 0;
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+  color: var(--brand-heading);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+}
+.md-typeset .md-button:is(:hover, :focus) {
+  color: var(--brand-heading);
+  background: var(--brand-wash);
+  border-color: var(--brand-line);
+}
+.md-typeset .md-button--primary,
+.md-typeset .md-button--primary:is(:hover, :focus) {
+  color: var(--brand-button-fg);
+  background: var(--brand-button-bg);
+  border-color: var(--brand-button-bg);
+}
+.md-typeset .md-button--primary:hover { opacity: 0.9; }
+
+/* --- header -------------------------------------------------------------- */
+
+.md-header,
+.md-header[data-md-state="shadow"],
+.md-header--shadow {
+  color: var(--brand-heading);
+  background: var(--brand-surface);
+  border-bottom: 1px solid var(--brand-line);
+  box-shadow: none;
+}
+.md-header__button.md-logo { padding: 0.2rem 0; }
+.md-header__button.md-logo img { height: 1.8rem; width: auto; }
+/* The logo is a wordmark, so the site name beside it would repeat it. */
+.md-header__topic:first-child .md-ellipsis { display: none; }
+.md-header__topic { font-weight: 600; }
+[data-md-color-scheme="slate"] .md-logo img { filter: brightness(0) invert(1); }
+.md-search__form,
+.md-search__form:hover {
+  color: var(--brand-heading);
+  background: var(--brand-wash);
+  border-radius: var(--radius);
+}
+.md-search__input { color: var(--brand-heading); }
+.md-search__input::placeholder,
+.md-search__input + .md-search__icon { color: var(--brand-muted); }
+
+/* --- navigation ---------------------------------------------------------- */
+
+.md-nav__item--section > .md-nav__link { color: var(--brand-heading); font-weight: 620; }
+.md-nav__link { color: var(--brand-muted); }
+.md-nav__link--active { font-weight: 600; }
+
+@media screen and (max-width: 76.2344em) {
+  /* The mobile drawer sets the logo on an ink panel. */
+  .md-nav--primary .md-nav__title[for="__drawer"] { color: #fff; background: var(--ink); }
+  .md-nav--primary .md-nav__title .md-logo img {
+    width: auto;
+    height: 1.8rem;
+    filter: brightness(0) invert(1);
+  }
+  .md-nav__source { background: var(--ink-deep); }
+}
+@media screen and (min-width: 76.25em) {
+  /* The header already shows the logo. */
+  .md-nav--primary > .md-nav__title { display: none; }
+}
+
+/* --- code ---------------------------------------------------------------- */
+
+.md-typeset pre > code {
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius);
+}
+.md-typeset :not(pre) > code {
+  color: var(--brand-heading);
+  background: var(--brand-wash);
+  border-radius: 0.2rem;
+}
+.md-typeset a > code { color: inherit; }
+/* Material colours these for a light panel. */
+.md-typeset pre :is(.md-clipboard, .md-code__button) { color: var(--ink-muted); }
+.md-typeset pre :is(.md-clipboard, .md-code__button):hover { color: #fff; }
+.md-code__button { color: var(--ink-muted); }
+.md-code__button:hover { color: #fff; }
+.md-code__nav { background: transparent; }
+.highlight .nd { color: #ff9850; }
+/* API signatures are headings set in code, so keep them on the light surface. */
+.md-typeset .doc-heading code { background: transparent; }
+
+/* --- cards and tables ---------------------------------------------------- */
+
+.md-typeset .grid.cards > ul > li {
+  border: 1px solid var(--brand-line);
+  border-radius: 0.6rem;
+}
+.md-typeset .grid.cards > ul > li:is(:hover, :focus-within) {
+  border-color: var(--ink-line);
+  box-shadow: none;
+}
+.md-typeset table:not([class]) { border-color: var(--brand-line); border-radius: var(--radius); }
+.md-typeset table:not([class]) th { color: var(--brand-heading); background: var(--brand-wash); }
+
+/* --- footer -------------------------------------------------------------- */
+
+.md-footer-meta { border-top: 1px solid var(--ink-line); }
+
+/* --- home page ----------------------------------------------------------- */
+
+.md-container:has(.home-lead) {
+  background: linear-gradient(to bottom, var(--brand-wash), var(--brand-surface) 32rem);
+}
+.md-typeset .home-lead { font-size: 0.95rem; line-height: 1.55; color: var(--brand-muted); }
+
+/* --- keyboard focus ------------------------------------------------------ */
+
+:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
+.md-footer :focus-visible, pre :focus-visible { outline-color: var(--lumen); }

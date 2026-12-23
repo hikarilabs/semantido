@@ -11,26 +11,26 @@ theme:
   name: material
   custom_dir: overrides
   language: en
+  logo: assets/img/semantido-logo.png
+  favicon: assets/img/favicon.svg
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: black
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     # Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
-  font:
-    text: Inter
-    code: JetBrains Mono
+  font: false                    # loaded in overrides/main.html
   icon:
     repo: fontawesome/brands/github
   features:
@@ -90,6 +90,7 @@ plugins:
             show_if_no_docstring: false  # keep it false to stay clean; flip to true if you want stubs rendered
 
 extra_css:
+  - assets/css/brand.css
   - assets/css/page-actions.css
 
 extra_javascript:
