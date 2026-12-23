@@ -42,6 +42,9 @@ exactly one version string.
 - An `ossie-contract` CI job that runs exports through the Ossie validator and
   the Cube, Databricks, Snowflake and semantido converters at a pinned commit.
 
+- `examples/09_streaming_topics/live_benchmark.py`, which runs model-generated
+  SQL against the example's data and grades it, with the saved answers.
+
 ### Fixed
 
 - `to_ossie_yaml()` crashed on a primary key declared with an explicit name.
