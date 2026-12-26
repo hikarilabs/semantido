@@ -19,6 +19,13 @@ specs it targets.
   them in Lenses. Two of its Avro schemas had a namespace that Schema Registry
   rejects; it is now valid.
 
+### Fixed
+
+- `Interval` columns are reported as `INTERVAL`, not `DATETIME`, so a duration no
+  longer looks like a date and time. This changes the type in the Markdown and
+  JSON exports; the Ossie export stays the same.
+- SL004 no longer warns that samples of `INTERVAL` columns are not numeric.
+
 ## [0.7.0] - 2026-12-23
 
 The Apache Ossie export moves to spec `0.3.0.dev0`. The spec still calls this

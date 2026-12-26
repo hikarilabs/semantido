@@ -214,6 +214,7 @@ def map_sqlalchemy_type(sql_type) -> str:
         Boolean: "BOOLEAN",
         DateTime: "TIMESTAMP",
         Date: "DATE",
+        Interval: "INTERVAL",
     }
 
     sql_type = unwrap_type(sql_type)

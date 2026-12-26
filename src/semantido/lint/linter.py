@@ -270,7 +270,10 @@ def _check_sample_values(layer_dict) -> list[Finding]:
             location = f"{table_name}.{column['name']}.sample_values"
             for sample in samples:
                 text = str(sample).strip()
-                if any(t in data_type for t in _NUMERIC_TYPES):
+                # "INTERVAL" contains "INT", but holds a duration.
+                if "INTERVAL" not in data_type and any(
+                    t in data_type for t in _NUMERIC_TYPES
+                ):
                     try:
                         float(text)
                     except ValueError:
