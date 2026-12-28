@@ -188,8 +188,9 @@ Things to know about Lenses SQL here (tested with Lenses 6.3):
 
 - Group by `_value.position_key`, not `position_key`. The key has a field of the
   same name, and the short form puts every record in one group.
-- `COUNT(DISTINCT ...)` and `ROW_NUMBER()` queries like those in `benchmark.py`
-  need rewriting, as above.
+- `ROW_NUMBER()` and `COUNT(DISTINCT ...)` fail. `SELECT DISTINCT` runs but returned
+  wrong rows, so group in a subquery instead, as above. The queries in
+  `benchmark.py` all run in Lenses.
 - `etd.positions` is compacted, so Kafka may remove the old snapshots at some
   point. `--reset` brings them back.
 

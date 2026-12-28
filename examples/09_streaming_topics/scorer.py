@@ -73,6 +73,12 @@ _LATEST_PER_KEY = re.compile(
 )
 
 
+# One row per trade from a subquery: Lenses SQL has no COUNT(DISTINCT ...).
+_ONE_ROW_PER_UTI = re.compile(
+    r"from\s*\(\s*select\b.*\bgroup\s+by\s+(?:\w+\.)?uti\s*\)", re.IGNORECASE | re.DOTALL
+)
+
+
 def diagnose(qid: str, sql: str) -> Verdict:
     """Pattern-match a SQL string for the correct construction / each trap."""
     s = sql.lower()
@@ -110,6 +116,8 @@ def _q2(qid, s):
 def _q3(qid, s):
     if re.search(r"count\s*\(\s*distinct\s+uti", s):
         return Verdict(qid, True, "COUNT(DISTINCT uti) — one count per contract")
+    if _ONE_ROW_PER_UTI.search(s):
+        return Verdict(qid, True, "counts one row per uti — one count per contract")
     if re.search(r"count\s*\(\s*\*\s*\)", s):
         return Verdict(qid, False, "COUNT(*) double-counts the dual-sided topic")
     return Verdict(qid, False, "no distinct-UTI count")
@@ -145,7 +153,7 @@ def _q6(qid, s):
 
 
 def _q7(qid, s):
-    if "distinct" in s and "uti" in s:
+    if ("distinct" in s and "uti" in s) or _ONE_ROW_PER_UTI.search(s):
         return Verdict(qid, True, "notional taken per distinct uti (one reporting side)")
     if re.search(r"sum\s*\(\s*notional", s):
         return Verdict(qid, False, "SUM(notional) over both reporting sides double-counts")

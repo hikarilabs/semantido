@@ -23,46 +23,55 @@ from __future__ import annotations
 import scorer
 from questions import QUESTIONS
 
-# Lenses SQL quotes topic names (dots/hyphens). A WITH ... max(_meta.offset)
-# per key is the idiomatic latest-per-key read over a compacted topic.
+# Every query below runs in Lenses SQL (tested with 6.3), which quotes topic names
+# with dots or hyphens. It has no ROW_NUMBER() or COUNT(DISTINCT ...), and SELECT
+# DISTINCT runs but returns wrong rows, so these group in a subquery instead.
+
+# Joins each position to the last offset of its key: the latest-per-key read over a
+# compacted topic. The key has a position_key field too, hence _value.position_key.
+_LATEST_POSITIONS = (
+    'FROM "etd.positions" AS p INNER JOIN ('
+    "SELECT _value.position_key AS k, MAX(_meta.offset) AS last_offset "
+    'FROM "etd.positions" GROUP BY _value.position_key'
+    ") AS latest ON p._meta.offset = latest.last_offset "
+)
+
 SCHEMA_ONLY = {
-    "Q1": 'SELECT SUM(net_quantity) FROM "etd.positions" WHERE contract = \'FDAX\'',
-    "Q2": 'SELECT DISTINCT member_code FROM "exchange.executions" '
-    "WHERE symbol = 'FDAX' AND side = 'SELL'",
-    "Q3": 'SELECT COUNT(*) FROM "emir.trade-reports"',
-    "Q4": 'SELECT COUNT(*) FROM "exchange.executions" WHERE exec_time >= \'2026-06-03\'',
-    "Q5": 'SELECT counterparty_member, COUNT(*) FROM "etd.clearing-events" '
-    "GROUP BY counterparty_member ORDER BY 2 DESC",
-    "Q6": 'SELECT SUM("margin.initial") FROM "etd.positions" WHERE member_code = \'GSIL\'',
-    "Q7": 'SELECT SUM(notional) FROM "emir.trade-reports" WHERE symbol = \'FESX\'',
-    "Q8": 'SELECT SUM(quantity) FROM "exchange.executions" '
+    "Q1": "SELECT SUM(net_quantity) AS net FROM \"etd.positions\" WHERE contract = 'FDAX'",
+    "Q2": 'SELECT member_code, COUNT(*) AS sells FROM "exchange.executions" '
+    "WHERE symbol = 'FDAX' AND side = 'SELL' GROUP BY member_code",
+    "Q3": 'SELECT COUNT(*) AS trades FROM "emir.trade-reports"',
+    "Q4": 'SELECT COUNT(*) AS fills FROM "exchange.executions" '
+    "WHERE exec_time >= '2026-06-03'",
+    "Q5": 'SELECT counterparty_member, COUNT(*) AS events FROM "etd.clearing-events" '
+    "GROUP BY counterparty_member ORDER BY events DESC",
+    "Q6": 'SELECT SUM(margin.initial) AS margin FROM "etd.positions" '
+    "WHERE member_code = 'GSIL'",
+    "Q7": 'SELECT SUM(notional) AS total FROM "emir.trade-reports" '
+    "WHERE symbol = 'FESX'",
+    "Q8": 'SELECT SUM(quantity) AS lots FROM "exchange.executions" '
     "WHERE symbol = 'FDAX' AND side = 'BUY'",
 }
 
 WITH_SEMANTIC = {
-    "Q1": "WITH latest AS (SELECT position_key, net_quantity, contract, "
-    "ROW_NUMBER() OVER (PARTITION BY position_key ORDER BY _meta.offset DESC) rn "
-    'FROM "etd.positions") '
-    "SELECT SUM(net_quantity) FROM latest WHERE rn = 1 AND contract = 'FDAX'",
-    "Q2": "WITH latest AS (SELECT member_code, contract, net_quantity, "
-    "ROW_NUMBER() OVER (PARTITION BY position_key ORDER BY _meta.offset DESC) rn "
-    'FROM "etd.positions") '
-    "SELECT DISTINCT member_code FROM latest WHERE rn = 1 AND contract = 'FDAX' "
-    "AND net_quantity < 0",
-    "Q3": 'SELECT COUNT(DISTINCT uti) FROM "emir.trade-reports"',
-    "Q4": 'SELECT COUNT(*) FROM "exchange.executions" '
+    "Q1": f"SELECT SUM(p.net_quantity) AS net {_LATEST_POSITIONS}"
+    "WHERE p.contract = 'FDAX'",
+    "Q2": f"SELECT p.member_code {_LATEST_POSITIONS}"
+    "WHERE p.contract = 'FDAX' AND p.net_quantity < 0",
+    "Q3": "SELECT COUNT(*) AS trades FROM ("
+    'SELECT uti, COUNT(*) AS sides FROM "emir.trade-reports" GROUP BY uti)',
+    "Q4": 'SELECT COUNT(*) AS fills FROM "exchange.executions" '
     "WHERE exec_time >= '2026-06-03' AND exec_time < '2026-06-04'",
     # Even holding the full registry, the agent resolves 'counterparty' to the
     # clearing member alone — the article's residual miss, reproduced here.
-    "Q5": 'SELECT counterparty_member, COUNT(*) FROM "etd.clearing-events" '
-    "GROUP BY counterparty_member ORDER BY 2 DESC",
-    "Q6": "WITH latest AS (SELECT position_key, member_code, \"margin.initial\" m, "
-    "ROW_NUMBER() OVER (PARTITION BY position_key ORDER BY _meta.offset DESC) rn "
-    'FROM "etd.positions") '
-    "SELECT SUM(m) FROM latest WHERE rn = 1 AND member_code = 'GSIL'",
-    "Q7": "SELECT SUM(notional) FROM (SELECT DISTINCT uti, notional, symbol "
-    'FROM "emir.trade-reports") t WHERE symbol = \'FESX\'',
-    "Q8": 'SELECT SUM(quantity) FROM "exchange.executions" '
+    "Q5": 'SELECT counterparty_member, COUNT(*) AS events FROM "etd.clearing-events" '
+    "GROUP BY counterparty_member ORDER BY events DESC",
+    "Q6": f"SELECT SUM(p.margin.initial) AS margin {_LATEST_POSITIONS}"
+    "WHERE p.member_code = 'GSIL'",
+    "Q7": "SELECT SUM(notional) AS total FROM ("
+    'SELECT uti, MAX(notional) AS notional FROM "emir.trade-reports" '
+    "WHERE symbol = 'FESX' GROUP BY uti)",
+    "Q8": 'SELECT SUM(quantity) AS lots FROM "exchange.executions" '
     "WHERE symbol = 'FDAX' AND side = 'BUY'",
 }
 
