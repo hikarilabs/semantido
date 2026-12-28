@@ -15,6 +15,9 @@ specs it targets.
 - Example 10 no longer scores failed or empty model calls as wrong answers, and
   its results are from Claude Opus 5.6, Claude Sonnet 5.6 and GPT-6.3 Astra.
 - Building the package requires `hatchling>=1.33.0`.
+- Example 09 can load its topics into a live Kafka with `load_kafka.py`, to query
+  them in Lenses. Two of its Avro schemas had a namespace that Schema Registry
+  rejects; it is now valid.
 
 ## [0.7.0] - 2026-12-23
 

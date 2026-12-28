@@ -1,7 +1,7 @@
 {
   "type": "record",
   "name": "TradeReport",
-  "namespace": "emir.trade-reports",
+  "namespace": "emir.trade_reports",
   "doc": "EMIR Refit dual-sided trade report. Both counterparties report the same UTI; this topic carries one record per reporting side.",
   "fields": [
     { "name": "report_key", "type": "string", "doc": "Composite identity uti|reporting_counterparty_lei." },

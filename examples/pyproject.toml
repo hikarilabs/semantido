@@ -14,6 +14,10 @@ dependencies = [
     "python-dotenv",
 ]
 
+# Only for loading example 09 into a live Kafka: `uv run --group kafka ...`
+[dependency-groups]
+kafka = ["confluent-kafka[avro,schemaregistry]"]
+
 [tool.uv]
 package = false
 

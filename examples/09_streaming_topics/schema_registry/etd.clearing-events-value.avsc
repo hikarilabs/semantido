@@ -1,7 +1,7 @@
 {
   "type": "record",
   "name": "ClearingEvent",
-  "namespace": "etd.clearing-events",
+  "namespace": "etd.clearing_events",
   "doc": "A C7-style clearing lifecycle event (abstraction, not a real C7 message). Event stream: aggregate freely.",
   "fields": [
     { "name": "event_id", "type": "string", "doc": "Clearing-system event identifier." },
