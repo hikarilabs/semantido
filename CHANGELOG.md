@@ -6,7 +6,7 @@ the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
 <!-- --8<-- [start:releases] -->
-## [0.7.1] - 2026-12-29
+## [0.7.1] - 2026-12-30
 
 ### Changed
 
