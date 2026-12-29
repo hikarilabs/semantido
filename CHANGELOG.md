@@ -6,7 +6,7 @@ the authoring surface is stable in practice; exporter output may move with the
 specs it targets.
 
 <!-- --8<-- [start:releases] -->
-## [Unreleased]
+## [0.7.1] - 2026-12-29
 
 ### Changed
 
@@ -18,6 +18,8 @@ specs it targets.
 - Example 09 can load its topics into a live Kafka with `load_kafka.py`, to query
   them in Lenses. Two of its Avro schemas had a namespace that Schema Registry
   rejects; it is now valid.
+- The docs describe [semantido-mcp](https://github.com/hikarilabs/semantido-mcp),
+  a separate MCP server that serves a semantido layer to agents.
 
 ### Fixed
 

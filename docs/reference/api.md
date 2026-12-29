@@ -318,6 +318,6 @@ Full behavior and worked example: [The concept registry](../guides/concept-regis
 
 ## Requirements
 
-Current release: **0.7.0**. Python ≥ 3.11 · SQLAlchemy ≥ 2.1.10 · typing-extensions ≥ 4.5
+Current release: **0.7.1**. Python ≥ 3.11 · SQLAlchemy ≥ 2.1.10 · typing-extensions ≥ 4.5
 
 Extras: `ossie` (PyYAML), `lint` (sqlglot), `dev`, `publish`.

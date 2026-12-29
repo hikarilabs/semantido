@@ -48,6 +48,8 @@ This is a **hint** that lands in the export. `semantido` does not inject it, doe
 
     Enforce in the database. Annotate so the model doesn't fight the enforcement.
 
+If you serve the layer with `semantido-mcp`, its [SQL guard](../mcp/sql-guard.md) does enforce both on the queries that go through it. That is a second line of defence, not a replacement for the database's own.
+
 ## What they are actually for
 
 Given that, why bother?

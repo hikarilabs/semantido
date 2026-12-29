@@ -144,6 +144,16 @@ nav:
       - dbt and warehouse-side layers: guides/dbt-and-warehouse-layers.md
       - Versioning and CI: guides/versioning-and-ci.md
 
+  - MCP server:
+      - Overview: mcp/overview.md
+      - Quickstart: mcp/quickstart.md
+      - Serve your own layer: mcp/your-own-layer.md
+      - Deploy: mcp/deploy.md
+      - Tools and resources: mcp/tools-and-resources.md
+      - The SQL guard: mcp/sql-guard.md
+      - Claude Code hooks: mcp/claude-code-hooks.md
+      - Settings: mcp/settings.md
+
   - Examples: examples.md
 
   - Integrations:

@@ -19,9 +19,9 @@ That's the whole shipped surface. Everything below is either a separate package 
 
 ## semantido-mcp
 
-An MCP server giving agents access to semantido-annotated SQLAlchemy schemas, with enterprise bridge tools targeting DataHub and AtScale.
+An MCP server for semantido layers, installed separately with `pip install semantido-mcp`. Agents get the layer through tools, hosts get it as resources, and with a database it runs read-only SQL that enforces `privacy_level`, `sql_filters` and one-to-many joins as rules, not just descriptions.
 
-**Status: early, separate package.** Check the [Hikari Labs GitHub org](https://github.com/hikarilabs) for the current state before planning around it. Do not assume the interface below is final.
+**Status: early.** Version 0.1. Start with the [MCP server overview](../mcp/overview.md).
 
 The case for tool-serving over prompt-stuffing is governance surface: a prompt-stuffed schema is all-or-nothing, while a tool-served one is a place to put access control, filtering, and audit. See [How agents consume context](../concepts/how-agents-consume-context.md#path-3-tool-served-over-mcp).
 

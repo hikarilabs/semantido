@@ -58,7 +58,7 @@ Instead of stuffing context into a prompt, serve it. The agent retrieves the mod
 
 The difference is governance surface. A prompt-stuffed schema is all-or-nothing - every request carries every table, whether the caller is entitled to it or not. A tool-served schema is a place you can put access control, filtering, and audit.
 
-See [Integrations](../integrations/overview.md) for the current state of `semantido-mcp`.
+`semantido-mcp` serves a layer this way, and can enforce privacy levels and default filters on the SQL it runs. See [MCP server](../mcp/overview.md).
 
 ## What the agent does not get
 

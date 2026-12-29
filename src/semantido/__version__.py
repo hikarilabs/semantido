@@ -14,4 +14,4 @@
 
 """Version module for semantido specifying the last version of the library"""
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"

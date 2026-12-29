@@ -2,8 +2,8 @@
 
 HONEST LABEL: this does not run AtScale. It simulates the *characteristic
 behaviors* of a generation pipeline deriving a concept registry from SML
-models built on the same glossary — and serves as the behavioral test
-double for the real bridge tool in semantido-mcp.
+models built on the same glossary — and serves as a behavioral test
+double for a real SML bridge.
 
 Baseline (all mutations off) is a faithful generator: dimension-style ids
 (``dim_``/``m_`` prefixes — id drift is inherent to generators and must be
