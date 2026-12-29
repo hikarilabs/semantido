@@ -12,7 +12,8 @@ Covers:
 """
 
 import pytest
-from sqlalchemy import Column, Date, Integer, Numeric, String
+from sqlalchemy import Column, Date, Integer, Interval, Numeric, String
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import DeclarativeBase
 
 from semantido import SemanticBase, semantic_table
@@ -306,6 +307,23 @@ class TestLint:
         sl004 = [f for f in findings if f.code == "SL004"]
         assert sl004 and sl004[0].severity is Severity.WARNING
         assert "master.confidence.sample_values" == sl004[0].location
+
+    @pytest.mark.parametrize("interval", [Interval, postgresql.INTERVAL])
+    def test_interval_is_a_duration_not_a_number_or_datetime(self, interval):
+        class Base(SemanticBase, DeclarativeBase):
+            pass
+
+        @semantic_table(description="Jobs")
+        class _Job(Base):
+            __tablename__ = "job"
+            id = Column(Integer, primary_key=True)
+            duration = Column(interval)
+            duration_sample_values = ["01:30:00", "2 days"]
+
+        layer = Base.sync_semantic_layer()
+        column = next(c for c in layer.tables["job"].columns if c.name == "duration")
+        assert column.data_type == "INTERVAL"
+        assert "SL004" not in codes(lint_layer(layer))
 
     def test_sl005_table_synonym_collision(self):
         _, layer = build_domain(colliding_synonyms=True)
