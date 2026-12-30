@@ -51,7 +51,8 @@ exactly one version string.
 - **Relationships come from foreign keys**, not `relationship()` attributes.
   Keys with no `relationship()` are now exported, two keys to one table get
   different names, and many-to-many relationships are skipped. Some names
-  change: `customers_to_orders` is now `orders_to_customers`.
+  change: two keys from `trade` to `party` were both `trade_to_party`, and are
+  now `trade_to_party_buyer_id` and `trade_to_party_seller_id`.
 - **`Column.name` is the database column name.** It was the Python attribute
   name. For renamed columns this changes the Markdown, JSON, Ossie and
   groundings output, and lets SL008 and SL009 fire. Regenerate stored
