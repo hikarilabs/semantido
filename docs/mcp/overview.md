@@ -22,7 +22,7 @@ your semantido models ──► semantido-mcp ──MCP──► agents: tools  
 It needs Python 3.11 or later and semantido 0.7.1 or a later 0.7 release.
 
 !!! note "Status: early"
-    Version 0.1. The tools and settings may still change between minor versions; see the [changelog](https://github.com/hikarilabs/semantido-mcp/blob/main/CHANGELOG.md).
+    Version 0.2. The tools and settings may still change between minor versions; see the [changelog](https://github.com/hikarilabs/semantido-mcp/blob/main/CHANGELOG.md).
 
 ## What it reads, what it serves
 
