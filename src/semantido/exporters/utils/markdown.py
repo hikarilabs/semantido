@@ -15,7 +15,9 @@
 """Utility module for rendering Markdown content."""
 
 
-def render_column(col: dict, enriched: bool = True) -> list[str]:
+def render_column(
+    col: dict, enriched: bool = True, primary_time_dimension: str | None = None
+) -> list[str]:
     """Renders a single column as Markdown lines.
 
     Args:
@@ -25,6 +27,9 @@ def render_column(col: dict, enriched: bool = True) -> list[str]:
             *enriched* tier), semantic annotations are added —
             description, concept binding, samples, synonyms, time
             semantics, application rules.
+        primary_time_dimension: Name of the table's primary time axis. That
+            column is flagged as a time dimension too, but the table block
+            already names it as primary, so it is not labelled secondary.
     """
     lines = []
     col_name = col.get("name", "unknown")
@@ -48,7 +53,7 @@ def render_column(col: dict, enriched: bool = True) -> list[str]:
         lines.append(f"  - *Concept*: `{col_concept}`")
     if time_grain := col.get("time_grain"):
         lines.append(f"  - *Time grain*: {time_grain}")
-    if col.get("is_time_dimension"):
+    if col.get("is_time_dimension") and col_name != primary_time_dimension:
         lines.append("  - *Secondary time dimension*")
     if sample_values := col.get("sample_values", []):
         lines.append(f"  - *Examples*: {', '.join(map(str, sample_values))}")
@@ -128,7 +133,13 @@ def render_table(
     if columns := table.get("columns", []):
         lines.append("#### Columns")
         for col in columns:
-            lines.extend(render_column(col, enriched=enriched))
+            lines.extend(
+                render_column(
+                    col,
+                    enriched=enriched,
+                    primary_time_dimension=table.get("time_dimension"),
+                )
+            )
         lines.append("")
 
     lines.append("---\n")

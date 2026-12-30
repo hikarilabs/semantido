@@ -244,6 +244,16 @@ def test_enriched_tier_emits_example03_signals():
     assert "## Glossary (1 terms)" in md and "**UTI**" in md
 
 
+def test_primary_time_dimension_is_not_labelled_secondary():
+    """The bridge flags the primary axis as a time dimension too; only the
+    other flagged columns are secondary."""
+    md = to_markdown(_timed_layer(), include=("schema", "enriched"))
+    primary = md.split("- **trade_date** (DATE)")[1].split("- **created_at**")[0]
+    secondary = md.split("- **created_at** (TIMESTAMP)")[1]
+    assert "*Secondary time dimension*" not in primary
+    assert "*Secondary time dimension*" in secondary
+
+
 def test_enriched_requires_schema():
     with pytest.raises(ValueError):
         to_markdown(_timed_layer(), include=("enriched",))

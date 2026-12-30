@@ -27,6 +27,9 @@ specs it targets.
   longer looks like a date and time. This changes the type in the Markdown and
   JSON exports; the Ossie export stays the same.
 - SL004 no longer warns that samples of `INTERVAL` columns are not numeric.
+- The Markdown export no longer labels a table's primary time dimension
+  "Secondary time dimension". Only the other date columns marked as time
+  dimensions get that label.
 
 ## [0.7.0] - 2026-12-23
 
