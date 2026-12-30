@@ -5,7 +5,7 @@ description: What changed in each semantido release, with links to the longer wr
 
 # Changelog
 
-semantido is alpha. The authoring surface is stable in practice; exporter output may move with the specs it targets.
+semantido is alpha. The authoring surface is stable in practice; exporter output may move with the specs it targets. [Upgrading](guides/upgrading.md) covers what to change when a release breaks something.
 
 Three releases have a longer write-up on dragoscrintea.me:
 

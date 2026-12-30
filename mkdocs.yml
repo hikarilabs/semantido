@@ -143,6 +143,7 @@ nav:
       - Apache Ossie (Open Semantic Interchange): guides/ossie.md
       - dbt and warehouse-side layers: guides/dbt-and-warehouse-layers.md
       - Versioning and CI: guides/versioning-and-ci.md
+      - Upgrading: guides/upgrading.md
 
   - MCP server:
       - Overview: mcp/overview.md

@@ -1,7 +1,7 @@
 # Apache Ossie export and the time dimension - a three-strategy comparison
 
 Exports a small core-banking model (`account_info`, `transaction_info`) to
-[Apache Ossie]([https://github.com/apache/ossie])
+[Apache Ossie](https://github.com/apache/ossie)
 YAML under three time-dimension strategies and reports what an OSSIE consumer -
 an agent or a BI tool - sees under each.
 
@@ -30,6 +30,9 @@ uv run python compare_ossie_strategies.py
 
 Outputs land in `exports/`: the three OSSIE YAML files (diffable side by side)
 and `comparison_report.txt`.
+
+> **Since 0.7:** the three YAML files have a new layout. See
+> [Upgrading](https://docs.semantido.ai/guides/upgrading/#06-to-07).
 
 ## Files
 

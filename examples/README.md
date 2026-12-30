@@ -10,8 +10,7 @@ cd semantido/examples/09_streaming_topics
 uv run python live_benchmark.py
 ```
 
-01 is the full walkthrough and is
-current with v0.5; 02–05 demonstrate earlier feature sets; 06–08 cover grain,
+01 is the full walkthrough; 02–05 each show one feature; 06–08 cover grain,
 groundings and lint in depth; 09 points the same library at Kafka topics and
 is the main benchmark; 10 tests whether raw DDL adds anything and holds the
 template for benchmarking your own schema.
@@ -42,13 +41,26 @@ tokens (629 → 660 across the whole release history).
 
 **Setting up a CI gate** → `06_groundings_and_lint`.
 
+## Versions
+
+The examples on `main` match the code on `main`. For the examples as they were
+in an earlier release, check out its tag and follow the READMEs there:
+
+```bash
+git checkout v0.6.1
+```
+
+**Changed in 0.7:** the Apache Ossie export has a new layout, which changes the
+saved exports in 01, 02, 03 and 09. If you copied code from an earlier version,
+see [Upgrading](https://docs.semantido.ai/guides/upgrading/#06-to-07).
+
 ## A note on scope
 
 `07_security_master` and `08_release_timeline` both show a failure the linter
 does **not** catch: a join where the same concept keys both sides at the same
 grain fans out, and no shipped check has ever caught it. That is deliberate.
 Cardinality is a separate axis from grain and needs the column tuple that
-makes a row unique - a v0.6 question.
+makes a row unique, which the linter does not check yet.
 
 Examples that assert what the library catches are only useful if they are
 equally clear about what it does not.

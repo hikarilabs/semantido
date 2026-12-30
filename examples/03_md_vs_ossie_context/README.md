@@ -4,6 +4,11 @@ One semantido semantic layer, three serializations, six probe questions,
 deterministic scoring. This example measures which serialization of the same
 semantic layer makes a better *prompt context* for text-to-SQL.
 
+> **Since 0.7:** the Ossie export has a new layout and carries data types. The
+> design and token counts below, and `exports/results.csv`, come from an earlier
+> version of this experiment. The script now compares `md`, `ossie` and
+> `md_schema`. See [Upgrading](https://docs.semantido.ai/guides/upgrading/#06-to-07).
+
 ## Design
 
 Comparing the Markdown and OSI exports raw would be confounded: they differ
@@ -52,7 +57,7 @@ dot shows the generated SQL and the check that decided it. Inside a Claude
 ## Files
 
 - `experiment_md_vs_ossie.py` - builds the three contexts from the models in
-  `../02_osi_time_dimension` (single source of truth, no duplicated models),
+  `../02_ossie_time_dimension` (single source of truth, no duplicated models),
   writes the structural report, and runs the live grid when a key is set.
 - `runner.html` - the same experiment as an interactive page.
 - `exports/` - generated contexts, `structural_comparison.txt`, and

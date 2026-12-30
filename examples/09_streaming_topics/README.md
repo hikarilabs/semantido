@@ -81,7 +81,7 @@ What it does **not** catch: an agent silently resolving the *ambiguous question*
 "which counterparties were most active?" to one sense. The registry describes the
 ambiguity; it does not say which sense a business question defaults to. That gap
 is `benchmark.py`'s residual miss (**Q5**) and the article's central finding - a
-candidate for a v0.6 preferred-sense annotation.
+candidate for a future preferred-sense annotation.
 
 ## The failure-aware benchmark
 
@@ -225,3 +225,6 @@ results/           the saved model answers live_benchmark.py grades
 load_kafka.py      optional: loads the topics into a live Kafka for Lenses
 exports/           Tier 2 - generated agent context (MD, JSON, Ossie, groundings)
 ```
+
+> **Since 0.7:** `exports/etd_streaming.ossie.yaml` has a new layout. See
+> [Upgrading](https://docs.semantido.ai/guides/upgrading/#06-to-07).

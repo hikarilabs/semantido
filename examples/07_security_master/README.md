@@ -53,8 +53,8 @@ the same concept on both sides, which is precisely the case a grain comparison
 cannot see.
 
 Cardinality is the missing axis. Grain expressed as a single string cannot
-carry it; it needs the column tuple that makes a row unique. That is a v0.6
-question.
+carry it; it needs the column tuple that makes a row unique, and the linter does not
+check that yet.
 
 ## Also worth reading
 

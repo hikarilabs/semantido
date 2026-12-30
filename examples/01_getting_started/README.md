@@ -60,6 +60,9 @@ reference data, measured.
 | `trade_reporting.ossie.yaml` | Ossie interchange |
 | `groundings.yaml` | Concept-to-column bindings, with definition checksums |
 
+> **Since 0.7:** `trade_reporting.ossie.yaml` has a new layout. See
+> [Upgrading](https://docs.semantido.ai/guides/upgrading/#06-to-07).
+
 The groundings file is derived, not authored. You already wrote it, every
 time a `_concept` attribute appeared on a column. Regenerating it is the
 workflow; hand-editing it is a smell.

@@ -20,6 +20,8 @@ specs it targets.
   rejects; it is now valid.
 - The docs describe [semantido-mcp](https://github.com/hikarilabs/semantido-mcp),
   a separate MCP server that serves a semantido layer to agents.
+- A new [upgrade guide](https://docs.semantido.ai/guides/upgrading/) covers what to change when a
+  release breaks something, starting with 0.7.
 
 ### Fixed
 

@@ -59,7 +59,7 @@ that *is* caught, `isin = ric`, returns an empty set: loud, obvious, cheap.
 
 Six releases of steadily better tooling, and the most expensive failure mode
 in the domain has never once failed a build. Cardinality needs grain as a
-column tuple rather than a single string, and that is a v0.6 question.
+column tuple rather than a single string, and the linter does not check that yet.
 
 See [`07_security_master`](../07_security_master) for the fan-out computed
 row by row.
@@ -73,4 +73,5 @@ measure different things and the numbers are not comparable.
 ## Also surfaced
 
 `to_osi_yaml` was renamed to `to_ossie_yaml` between 0.5.0 and 0.5.3 with no
-deprecation shim. Any 0.5.0-era code calling the old name breaks on upgrade.
+deprecation shim. 0.6.0 brought the old name back with a warning, and 0.7.0
+removed it. See [Upgrading](https://docs.semantido.ai/guides/upgrading/#06-to-07).
